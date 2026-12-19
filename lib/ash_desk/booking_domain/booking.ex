@@ -27,6 +27,8 @@ defmodule AshDesk.BookingDomain.Booking do
       base "/bookings"
 
       get :booking_status, route: "/:id/status", default_fields: [:id, :status, :expires_at]
+      patch :confirm, route: "/:id/confirm"
+      patch :cancel, route: "/:id/cancel"
     end
   end
 

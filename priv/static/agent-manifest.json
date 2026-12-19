@@ -1,0 +1,113 @@
+{
+  "brand": "AshDesk Assistant",
+  "networks": [
+    {
+      "name": "ash_desk",
+      "front_man": "ash_desk_assistant",
+      "hocon": "./ash_desk.network.json",
+      "description": "Ask about bookable facilities, public hourly rates and cancellation options, check booking status, and submit, confirm or cancel bookings.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which facilities can I book, and what does each cost per hour?",
+        "Compare the standard and flexible cancellation rates for studios.",
+        "What is the status of my booking?",
+        "Submit an offer for a facility for four hours within my budget.",
+        "Confirm my pending booking.",
+        "Cancel my booking."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ash_desk",
+    "front_man": "ash_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ash_desk",
+        "front_man": "ash_desk_assistant",
+        "aliases": [
+          "ash_desk",
+          "ash_desk_assistant"
+        ],
+        "url": "ash_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_facilities",
+      "booking_status",
+      "submit_offer",
+      "confirm_booking",
+      "cancel_booking"
+    ],
+    "toolMetadata": {
+      "search_facilities": {
+        "method": "GET",
+        "path": "/api/facilities",
+        "effect": "read",
+        "irreversible": false
+      },
+      "booking_status": {
+        "method": "GET",
+        "path": "/api/bookings/:id/status",
+        "effect": "read",
+        "irreversible": false
+      },
+      "submit_offer": {
+        "method": "POST",
+        "path": "/api/negotiations",
+        "effect": "irreversible",
+        "irreversible": true
+      },
+      "confirm_booking": {
+        "method": "PATCH",
+        "path": "/api/bookings/:id/confirm",
+        "effect": "irreversible",
+        "irreversible": true
+      },
+      "cancel_booking": {
+        "method": "PATCH",
+        "path": "/api/bookings/:id/cancel",
+        "effect": "irreversible",
+        "irreversible": true
+      }
+    }
+  }
+}

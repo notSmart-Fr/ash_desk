@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "ash_desk"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

@@ -17,7 +17,9 @@ defmodule AshDeskWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+  def static_paths,
+    do:
+      ~w(assets fonts images favicon.ico robots.txt runtime agent-manifest.json ash_desk.network.json links.json actions.js bridge)
 
   def router do
     quote do

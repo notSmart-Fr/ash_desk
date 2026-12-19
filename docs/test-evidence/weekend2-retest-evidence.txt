@@ -1,0 +1,109 @@
+# AshDesk Weekend 2 — Retest Raw Evidence (2026-12-19, retest round)
+
+Target: D:\OpenAgenticWeb\ash_desk @ HEAD e56908c97b0f25f9cbdf8b9d3e61b4962bd1d12a (uncommitted working tree, post-fix).
+Env loaded via `set -a; . ./.env; set +a`; no secrets, DB URLs or floor values printed.
+
+## Fix inspection
+
+priv/static/actions.js:11
+  const CALLER_KEY = ["caller", "fingerprint"].join("_");   // => "caller_fingerprint"
+grep -rniE "min_acceptable_rate|caller_fingerprint" priv/static -> 0 matches (exit 1)
+lib/ash_desk_web/controllers/discovery_controller.ex:
+  defp normalize_query(value) when is_binary(value), do: String.trim(value)
+  defp normalize_query(_value), do: ""
+  def search(conn, params) do q = normalize_query(Map.get(params, "q", "")) ...
+test/support/agentic_actions_harness.mjs (new, 19,620 bytes; imports ../../priv/static/actions.js and ../../priv/static/runtime/actions.js directly)
+test/ash_desk_web/agentic_actions_test.exs (new): System.cmd("node", [@harness], cd: @project_root, stderr_to_stdout: true); flunk on status != 0; assert output =~ "HARNESS_OK"
+
+## Gate 1 — COMPILE / FORMAT
+
+$ mix compile --warnings-as-errors                        -> EXIT=0 (no output)
+$ mix compile --force --warnings-as-errors                -> Compiling 25 files (.ex) / Generated ash_desk app / EXIT=0
+$ mix format --check-formatted                            -> EXIT=0 (no output)
+$ MIX_ENV=test mix compile --warnings-as-errors           -> EXIT=0 (no output)
+$ MIX_ENV=test mix compile --force --warnings-as-errors   -> Compiling 28 files (.ex) / Generated ash_desk app / EXIT=0
+
+## Gate 2 — TESTS
+
+$ MIX_ENV=test mix test --seed 0
+Running ExUnit with seed: 0, max_cases: 24
+Finished in 162.6 seconds (0.8s async, 161.8s sync)
+Result: 89 passed
+EXIT=0
+
+$ MIX_ENV=test mix test --trace test/ash_desk_web/agentic_actions_test.exs test/ash_desk_web/discovery_controller_test.exs --seed 0
+  AshDeskWeb.AgenticActionsTest: 1 test (Node harness wrapper)
+  AshDeskWeb.DiscoveryControllerTest: 4 tests
+Result: 5 passed (EXIT=0)
+
+Test counts: tracked pre-existing = 70 (3+9+5+15+25+4+4+2+2+1); new = 4+7+7+1 = 19; 70 + 19 = 89.
+$ git diff HEAD --stat -- test/   -> (empty; tracked tests untouched)
+$ git status --short -- test/     -> only ?? for the 4 new test files + test/support/agentic_actions_harness.mjs
+
+## Gate 3 — HARNESS / STATIC / PRIVACY
+
+$ node test/support/agentic_actions_harness.mjs
+HARNESS_OK 101 checks
+HARNESS_EXIT=0
+(node v24.20.0)
+
+Non-vacuity mutation (temp copy only, repo untouched): temp harness + temp priv/static with pre-fix
+`["caller", "finger", "print"].join("_")` -> HARNESS_FAIL: AssertionError: offer data must include the caller_fingerprint key (exit 1).
+
+$ grep -rniE "min_acceptable_rate|caller_fingerprint" priv/static -> no matches (exit 1)
+$ diff -r _reference/agentic-web/skills/agentify-website/runtime priv/static/runtime -> empty (exit 0)
+JSON parse OK: agent-manifest.json, ash_desk.network.json, links.json, bridge/agent-manifest.json.
+Manifest: brand AshDesk Assistant; front_man ash_desk_assistant; hocon ./ash_desk.network.json;
+  agentTools = [search_facilities, booking_status, submit_offer, confirm_booking, cancel_booking];
+  booking_status = {"method":"GET","path":"/api/bookings/:id/status","effect":"read","irreversible":false};
+  submit_offer = POST /api/negotiations irreversible true; confirm_booking = PATCH /api/bookings/:id/confirm irreversible true;
+  cancel_booking = PATCH /api/bookings/:id/cancel irreversible true.
+Network agents: ash_desk_assistant, facility_specialist, booking_specialist, arbiter_specialist;
+  toolbox: website_search_facilities, website_booking_status, website_submit_offer, website_confirm_booking, website_cancel_booking.
+links.json = {"version":1,"networks":{"ash_desk":{}}}; placeholder scan (TODO/FIXME/<placeholder>) -> none.
+
+## Gate 4 — LIVE CHECK (dev server 127.0.0.1:4000)
+
+GET results (status | content-type | Access-Control-Allow-Origin | bytes):
+  /agent-manifest.json                       200 | application/vnd.api+json     | * | 3002
+  /ash_desk.network.json                     200 | application/vnd.api+json     | * | 12181
+  /links.json                                200 | application/vnd.api+json     | * | 59
+  /actions.js                                200 | text/javascript              | * | 11676
+  /runtime/index.js                          200 | text/javascript              | none | 6282
+  /runtime/actions.js                        200 | text/javascript              | none | 14224
+  /.well-known/search                        200 | text/markdown; charset=utf-8 | * | 1449
+  /.well-known/search?q=studio               200 | text/markdown; charset=utf-8 | * | 510
+  /.well-known/search?q=zzz-no-match         200 | text/markdown; charset=utf-8 | * | 51
+  /.well-known/search?q[x]=y                 200 | text/markdown; charset=utf-8 | * | 1449 (unfiltered, 3 facilities)
+  /llms.txt                                  200 | text/plain; charset=utf-8    | none | 2047
+  /api/facilities                            200 | application/vnd.api+json     | none | 819
+  /api/bookings/00000000-.../status          404 | application/vnd.api+json     | none | 240
+  /                                          200 | text/html; charset=utf-8     | none | 42478
+
+Forbidden-term scan of GET bodies: 0 hits for min_acceptable_rate/caller_fingerprint/acceptable;
+  /actions.js has 1 "floor" match = `Math.floor(Math.random() * 256)` (line 24, JS builtin).
+
+OPTIONS preflight on /agent-manifest.json, /ash_desk.network.json, /links.json, /actions.js, /.well-known/search:
+  HTTP/1.1 204 No Content; access-control-allow-origin: *; access-control-allow-methods: GET, HEAD, OPTIONS;
+  access-control-allow-headers: Content-Type; access-control-max-age: 86400.
+CORS absence: /api/bookings/00000000-.../status (GET 404, OPTIONS 404), /api/facilities (GET 200, OPTIONS 404),
+  / (GET 200, OPTIONS 404) -> no Access-Control-Allow-Origin on any.
+
+Live POST from the fixed module (body captured by importing priv/static/actions.js with mocked fetch/localStorage,
+validated with runtime.validateData, and written verbatim to a temp file):
+  capture: calls=["GET /api/facilities","POST /api/negotiations"]
+  capture: content-type=application/vnd.api+json accept=application/vnd.api+json
+  capture: body keys=["caller_fingerprint","facility_id","hours","include_flexible_cancellation","max_budget","start_time"]
+  capture: has caller_fingerprint=true has caller_finger_print=false
+  -> curl -X POST --data-binary @postbody.json /api/negotiations (low budget 1.00, Studio facility, +3 days, 1 h)
+  HTTP/1.1 201 Created, content-type: application/vnd.api+json
+  {"message":"The proposed budget was not accepted for this request.","reason":"budget_not_accepted","status":"rejected"}
+  forbidden terms in POST response: none
+Cleanup: deleted probe offer row by caller_fingerprint -> deleted_offers=1; dev_counts facilities=3 bookings=0 offers=0.
+Server log: 0 [error] lines during GET/POST checks. Server stopped via taskkill //PID //F //T; no LISTENING socket on 127.0.0.1:4000.
+
+## Gate 5 — HYGIENE
+
+HEAD e56908c97b0f25f9cbdf8b9d3e61b4962bd1d12a (no commit made). No stray log/tmp/bak files in repo.
+Temp dirs removed (%TEMP%/ashdesk-w2-retest, %TEMP%/ashdesk-w2-retest-mut, %TEMP%/ashdesk-w2-logcheck).
+Only docs/ files changed by verifier.

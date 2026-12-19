@@ -79,6 +79,7 @@ defmodule AshDesk.BookingDomain.NegotiationOffer do
   use Ash.Resource,
     domain: AshDesk.BookingDomain,
     data_layer: AshPostgres.DataLayer,
+    extensions: [AshJsonApi.Resource],
     authorizers: [Ash.Policy.Authorizer]
 
   alias AshDesk.BookingDomain.Booking
@@ -113,6 +114,14 @@ defmodule AshDesk.BookingDomain.NegotiationOffer do
   ) < $8::integer
   RETURNING id::text
   """
+
+  json_api do
+    type "negotiation_offer"
+
+    routes do
+      route :post, "/negotiations", :submit_offer
+    end
+  end
 
   postgres do
     table "negotiation_offers"

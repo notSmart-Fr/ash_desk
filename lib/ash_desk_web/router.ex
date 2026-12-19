@@ -27,7 +27,14 @@ defmodule AshDeskWeb.Router do
   scope "/api" do
     pipe_through [:api]
 
+    get "/facilities", AshDeskWeb.ApiFacilitiesController, :index
+
     forward "/", AshDeskWeb.AshJsonApiRouter
+  end
+
+  scope "/", AshDeskWeb do
+    get "/.well-known/search", DiscoveryController, :search
+    get "/llms.txt", DiscoveryController, :llms
   end
 
   scope "/", AshDeskWeb do

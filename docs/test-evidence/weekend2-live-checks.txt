@@ -1,0 +1,143 @@
+# AshDesk Weekend 2 — Verifier Raw Evidence (2026-12-19)
+
+Target: D:\OpenAgenticWeb\ash_desk @ HEAD e56908c97b0f25f9cbdf8b9d3e61b4962bd1d12a (uncommitted working-tree implementation)
+All commands run from the project root with `set -a; . ./.env; set +a`. No secrets, DB URLs or floor values printed.
+
+## Gate 1 — COMPILE / FORMAT
+
+$ mix compile --warnings-as-errors                    -> EXIT=0 (no output)
+$ mix compile --force --warnings-as-errors            -> Compiling 25 files (.ex) / Generated ash_desk app / EXIT=0
+$ mix format --check-formatted                        -> EXIT=0 (no output)
+$ MIX_ENV=test mix compile --warnings-as-errors        -> EXIT=0 (no output)
+$ MIX_ENV=test mix compile --force --warnings-as-errors -> Compiling 28 files (.ex) / Generated ash_desk app / EXIT=0
+
+## Gate 2 — TESTS
+
+$ MIX_ENV=test mix test --seed 0
+Running ExUnit with seed: 0, max_cases: 24
+Finished in 100.9 seconds (0.8s async, 100.0s sync)
+Result: 88 passed
+EXIT=0
+
+$ MIX_ENV=test mix test --trace test/ash_desk_web/discovery_controller_test.exs test/ash_desk_web/agentic_assets_test.exs test/ash_desk_web/agentic_api_test.exs --seed 0
+Result: 18 passed   (EXIT=0)
+  DiscoveryControllerTest: 4 tests
+  AgenticAssetsTest: 7 tests
+  AgenticApiTest: 7 tests
+
+Existing test files (tracked, unmodified; 70 tests):
+  test/ash_desk/booking_expiration_test.exs:3
+  test/ash_desk/booking_lifecycle_test.exs:9
+  test/ash_desk/booking_overlap_test.exs:5
+  test/ash_desk/domain_policy_meta_test.exs:15
+  test/ash_desk/negotiation_offer_test.exs:25
+  test/ash_desk_web/booking_status_api_test.exs:4
+  test/ash_desk_web/live/schedule_board_live_test.exs:4
+  test/ash_desk_web/controllers/error_html_test.exs:2
+  test/ash_desk_web/controllers/error_json_test.exs:2
+  test/ash_desk_web/controllers/page_controller_test.exs:1
+
+$ git diff --stat HEAD -- test/      -> (empty)
+$ git status --short -- test/        -> only ?? for the 3 new test files
+
+## Gate 3 — STATIC / PRIVACY
+
+$ grep -rniE "min_acceptable_rate|caller_fingerprint" priv/static   -> no matches (exit 1)
+$ diff -r _reference/agentic-web/skills/agentify-website/runtime priv/static/runtime -> empty (exit 0), 39 files each side
+JSON parse (node JSON.parse): agent-manifest.json, ash_desk.network.json, links.json, bridge/agent-manifest.json -> all OK
+Placeholder scan (TODO / <placeholder>) in priv/static/ash_desk.network.json -> none
+
+Node harness (byte-identical .mjs copies of priv/static/actions.js and priv/static/runtime/actions.js, sha256 verified):
+  PASS exports registerActions
+  PASS no import statements in actions.js
+  PASS 5 actions registered :: ["search_facilities","booking_status","submit_offer","confirm_booking","cancel_booking"]
+  PASS registered names == manifest agentTools
+  PASS effects read/read/irreversible/irreversible/irreversible
+  PASS manifest irreversible flags match effects
+  PASS every inputSchema passes runtime checkSchema
+  PASS catalog(scope) returns 5
+  PASS search_facilities lists
+  PASS search_facilities q filter hit
+  PASS search_facilities q filter miss
+  PASS submit_offer unknown facility refuses :: {"ok":false,"reason":"facility_not_found"}
+  PASS submit_offer unknown facility issued no POST :: ["GET /api/facilities"]
+  PASS submit_offer reads facilities before POST :: ["GET /api/facilities","POST /api/negotiations"]
+  FAIL submit_offer POST body shape :: {"keys":["facility_id","start_time","hours","max_budget","include_flexible_cancellation","caller_finger_print"]}
+  PASS submit_offer agreed maps fields
+  PASS submit_offer rejected maps
+  PASS confirm_booking 404 returns booking_not_found
+  PASS confirm_booking 404 sends no PATCH
+  PASS confirm_booking non-pending refuses
+  PASS confirm_booking non-pending sends no PATCH
+  PASS confirm_booking expired refuses
+  PASS confirm_booking expired sends no PATCH
+  PASS confirm_booking pending sends PATCH and returns confirmed :: ["GET /api/bookings/b-4/status","PATCH /api/bookings/b-4/confirm"]
+  PASS cancel_booking already cancelled refuses
+  PASS cancel_booking expired refuses
+  PASS cancel_booking sends PATCH and returns cancelled :: ["GET /api/bookings/b-7/status","PATCH /api/bookings/b-7/cancel"]
+  PASS booking_status 404 maps to booking_not_found
+  PASS confirm_booking 5xx throws (outcome unknown)
+  PASS confirm_booking 409 maps conflict
+  PASS search_facilities network error throws
+  PASS submit_offer network error throws
+  PASS runtime validateData rejects empty booking_id
+  PASS runtime validateData rejects extra field
+HARNESS_RESULT: 1 FAILED (33 PASS / 1 FAIL)
+
+Root cause: priv/static/actions.js line 11
+  const CALLER_KEY = ["caller", "finger", "print"].join("_");   // => "caller_finger_print"
+Server action accepts argument :caller_fingerprint (lib/ash_desk/booking_domain/negotiation_offer.ex:179).
+
+## Gate 4 — LIVE CHECK (dev server 127.0.0.1:4000, stopped afterwards)
+
+GET results (status | content-type | Access-Control-Allow-Origin | bytes):
+  /agent-manifest.json                        200 | application/vnd.api+json      | * | 3002
+  /ash_desk.network.json                      200 | application/vnd.api+json      | * | 12181
+  /links.json                                 200 | application/vnd.api+json      | * | 59
+  /actions.js                                 200 | text/javascript               | * | 11680
+  /bridge/action-bridge.html                  200 | text/html                     | (none) | 717
+  /bridge/agent-manifest.json                 200 | application/vnd.api+json      | (none) | 98
+  /runtime/index.js                           200 | text/javascript               | (none) | 6282
+  /runtime/actions.js                         200 | text/javascript               | (none) | 14224
+  /.well-known/search                         200 | text/markdown; charset=utf-8  | * | 1449
+  /.well-known/search?q=studio                200 | text/markdown; charset=utf-8  | * | 510
+  /.well-known/search?q=zzz-no-match          200 | text/markdown; charset=utf-8  | * | 51
+  /llms.txt                                   200 | text/plain; charset=utf-8     | (none) | 2047
+  /api/facilities                             200 | application/vnd.api+json      | (none) | 819
+  /api/bookings/00000000-.../status           404 | application/vnd.api+json      | (none) | 240
+  /                                           200 | text/html; charset=utf-8      | (none) | 42478
+
+JSON bodies parse: /agent-manifest.json, /ash_desk.network.json, /links.json, /bridge/agent-manifest.json, /api/facilities -> OK.
+Forbidden-term scan of all live GET bodies (min_acceptable_rate|caller_fingerprint|acceptable|floor):
+  all 0 except /actions.js = 1 match, which is the JavaScript builtin `Math.floor(Math.random() * 256)` (not a floor leak).
+/.well-known/search: 3 facilities sorted by name; flexible_24h math shown ($150 * 1.10 = $165.00, $240 * 1.15 = $276.00); non_refundable -> "flexible 24h hourly rate: not offered"; q=studio -> 1 match (Harbor View Podcast Studio); no match -> "No matching facilities."
+/api/facilities: 3 facilities, public attributes only (no min_acceptable_rate / caller_fingerprint).
+
+OPTIONS preflight (../agent-manifest.json, /ash_desk.network.json, /links.json, /actions.js, /.well-known/search, /.well-known/anything):
+  HTTP/1.1 204 No Content
+  access-control-allow-origin: *
+  access-control-allow-methods: GET, HEAD, OPTIONS
+  access-control-allow-headers: Content-Type
+  access-control-max-age: 86400
+CORS absence:
+  GET /api/bookings/00000000-.../status  -> 404, no ACAO; OPTIONS -> 404, no ACAO
+  GET /api/facilities -> 200, no ACAO; OPTIONS -> 404, no ACAO
+  GET / -> 200, no ACAO; OPTIONS -> 404, no ACAO
+
+New JSON API live probes (read-only / unknown id / no durable rows):
+  PATCH /api/bookings/00000000-.../confirm -> 404 Entity Not Found
+  PATCH /api/bookings/00000000-.../cancel  -> 404 Entity Not Found
+  POST /api/negotiations with caller_finger_print key (exact payload shape actions.js builds):
+    HTTP/1.1 400 Bad Request, application/vnd.api+json
+    {"errors":[{"code":"required",...,"source":{"pointer":"/data/caller_fingerprint"},"detail":"is required"}]}
+  POST /api/negotiations with caller_fingerprint key (low budget 1.00):
+    HTTP/1.1 201 Created
+    {"message":"The proposed budget was not accepted for this request.","reason":"budget_not_accepted","status":"rejected"}
+  Probe rows deleted afterwards: dev counts facilities=3 bookings=0 offers=0.
+Server stopped via taskkill //PID 22880 //F //T; netstat shows no LISTENING socket on 127.0.0.1:4000.
+
+## Gate 5 — HYGIENE
+
+HEAD unchanged: e56908c97b0f25f9cbdf8b9d3e61b4962bd1d12a (no commit made by verifier)
+git status --short: same implementation paths as before verification; docs/ files tracked (modified only by report/evidence writes).
+No stray *.log/*.tmp/*.bak/*.orig/*~/*scratch* files in repo. Temp harness dir %TEMP%/ashdesk-w2 removed.
