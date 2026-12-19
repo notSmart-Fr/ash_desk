@@ -35,3 +35,7 @@ ash_desk-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Local reference material and environment files
+/_reference/
+.env
+

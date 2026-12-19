@@ -12,13 +12,27 @@ config :ash,
 # The MIX_TEST_PARTITION environment variable can be used
 # to provide built-in test partitioning in CI environment.
 # Run `mix help test` for more information.
-config :ash_desk, AshDesk.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "ash_desk_test#{System.get_env("MIX_TEST_PARTITION")}",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2
+test_repo_config =
+  if database_url = System.get_env("DATABASE_URL_TEST") do
+    [url: database_url, ssl: true]
+  else
+    [
+      username: "postgres",
+      password: "postgres",
+      hostname: "localhost",
+      database: "ash_desk_test#{System.get_env("MIX_TEST_PARTITION")}"
+    ]
+  end
+
+config :ash_desk,
+       AshDesk.Repo,
+       Keyword.merge(test_repo_config,
+         pool: Ecto.Adapters.SQL.Sandbox,
+         pool_size: max(System.schedulers_online() * 2, 10),
+         queue_target: 5_000,
+         queue_interval: 10_000,
+         ownership_timeout: 120_000
+       )
 
 # We don't run a server during test. If one is required,
 # you can enable the server option below.

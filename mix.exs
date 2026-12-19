@@ -12,7 +12,30 @@ defmodule AshDesk.MixProject do
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
-      consolidate_protocols: Mix.env() != :dev
+      consolidate_protocols: Mix.env() != :dev,
+      usage_rules: usage_rules()
+    ]
+  end
+
+  defp usage_rules do
+    [
+      file: "AGENTS.md",
+      usage_rules: [:usage_rules],
+      skills: [
+        location: ".qoder/skills",
+        build: [
+          "ash-framework": [
+            description:
+              "Use when working with Ash Framework, resources, actions, policies, AshStateMachine, AshPostgres, AshJsonApi, or AshOban.",
+            usage_rules: [:ash, ~r/^ash_/]
+          ],
+          "phoenix-framework": [
+            description:
+              "Use when working with Phoenix controllers, routers, LiveView, HEEx templates, or PubSub.",
+            usage_rules: [:phoenix, ~r/^phoenix_/]
+          ]
+        ]
+      ]
     ]
   end
 
@@ -44,6 +67,7 @@ defmodule AshDesk.MixProject do
       {:req_llm, "~> 1.18"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:oban, "~> 2.0"},
+      {:simple_sat, "~> 0.1"},
       {:open_api_spex, "~> 3.0"},
       {:usage_rules, "~> 1.0", only: [:dev]},
       {:tidewave, "~> 0.9", only: [:dev]},

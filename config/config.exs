@@ -11,8 +11,9 @@ config :ash_oban, pro?: false
 
 config :ash_desk, Oban,
   engine: Oban.Engines.Basic,
-  notifier: Oban.Notifiers.Postgres,
-  queues: [default: 10],
+  notifier: Oban.Notifiers.PG,
+  queues: [default: [limit: 5]],
+  poll_interval: 45_000,
   lifeline: [rescue_after: {2, :hours}],
   pruner: [max_age: {1, :day}],
   repo: AshDesk.Repo,
@@ -79,7 +80,7 @@ config :spark,
 config :ash_desk,
   ecto_repos: [AshDesk.Repo],
   generators: [timestamp_type: :utc_datetime],
-  ash_domains: []
+  ash_domains: [AshDesk.BookingDomain]
 
 # Configure the endpoint
 config :ash_desk, AshDeskWeb.Endpoint,

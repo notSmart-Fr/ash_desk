@@ -24,10 +24,16 @@ defmodule AshDeskWeb.Router do
     forward "/", AshDeskWeb.AshJsonApiRouter
   end
 
+  scope "/api" do
+    pipe_through [:api]
+
+    forward "/", AshDeskWeb.AshJsonApiRouter
+  end
+
   scope "/", AshDeskWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", ScheduleBoardLive
   end
 
   # Other scopes may use custom stacks.

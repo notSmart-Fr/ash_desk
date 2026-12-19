@@ -28,13 +28,18 @@ defmodule AshDeskWeb.Endpoint do
     raise_on_missing_only: code_reloading?
 
   if Mix.env() == :dev do
+    # Serves the Tidewave MCP server at /tidewave/mcp
     plug Tidewave
   end
 
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do
-    plug AshAi.Mcp.Dev, otp_app: :ash_desk, path: "/ash_ai/mcp"
+    plug AshAi.Mcp.Dev,
+      otp_app: :ash_desk,
+      path: "/ash_ai/mcp",
+      dev_tool_domains: [AshDesk.BookingDomain]
+
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
     plug Phoenix.LiveReloader
     plug Phoenix.CodeReloader

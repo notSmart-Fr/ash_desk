@@ -1,0 +1,203 @@
+<Layouts.app flash={@flash}>
+  <section class="space-y-8">
+    <header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300">
+            <span class="relative flex size-2">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+            </span>
+            Live
+          </span>
+          <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
+            Real-time updates over Phoenix PubSub
+          </span>
+        </div>
+
+        <h1 class="text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
+          Today's schedule board
+        </h1>
+
+        <p class="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Every facility, booked slot and pending approval for
+          <span class="font-semibold text-zinc-900 dark:text-zinc-200">
+            {Calendar.strftime(@day, "%A, %d %B %Y")}
+          </span>
+          (UTC). New offers, confirmations and cancellations appear here instantly.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:shrink-0">
+        <.stat_chip
+          label="Facilities"
+          value={@stats.facilities}
+          icon="hero-building-office-2"
+          accent="indigo"
+        />
+        <.stat_chip
+          label="Active today"
+          value={@stats.active}
+          icon="hero-calendar-days"
+          accent="emerald"
+        />
+        <.stat_chip label="Pending" value={@stats.pending} icon="hero-clock" accent="amber" />
+        <.stat_chip
+          label="Confirmed"
+          value={@stats.confirmed}
+          icon="hero-check-badge"
+          accent="sky"
+        />
+      </div>
+    </header>
+
+    <div
+      :if={@boards == []}
+      class="rounded-2xl border border-dashed border-zinc-300 bg-white/60 px-6 py-16 text-center dark:border-zinc-700 dark:bg-zinc-900/40"
+    >
+      <div class="mx-auto flex size-12 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+        <.icon name="hero-building-office-2" class="size-6" />
+      </div>
+      <h2 class="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        No facilities yet
+      </h2>
+      <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        Run the seeds to publish facilities and start receiving offers.
+      </p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+      <article
+        :for={board <- @boards}
+        id={"facility-#{board.facility.id}"}
+        class="flex flex-col rounded-2xl border border-zinc-200/80 bg-white shadow-sm ring-1 ring-black/[0.02] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:shadow-black/30"
+      >
+        <header class="flex items-start justify-between gap-4 p-5">
+          <div class="min-w-0 space-y-2">
+            <h2 class="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+              {board.facility.name}
+            </h2>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+              <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700 ring-1 ring-inset ring-indigo-600/10 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/20">
+                {board.facility.category}
+              </span>
+              <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-600 ring-1 ring-inset ring-zinc-500/10 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700">
+                {tier_label(board.facility.required_tier)} tier
+              </span>
+              <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-600 ring-1 ring-inset ring-zinc-500/10 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700">
+                Up to {board.facility.capacity}
+              </span>
+            </div>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="text-2xl font-semibold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">
+              {money(board.facility.listed_hourly_rate)}<span class="text-sm font-medium text-zinc-400 dark:text-zinc-500">/hr</span>
+            </p>
+            <p class="text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+              Listed rate
+            </p>
+          </div>
+        </header>
+
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-zinc-100 bg-zinc-50/60 px-5 py-3 text-xs dark:border-zinc-800 dark:bg-zinc-950/30">
+          <.icon name="hero-shield-check" class="size-4 shrink-0 text-zinc-400" />
+          <span class="font-medium text-zinc-700 dark:text-zinc-200">
+            {policy_label(board.facility.cancellation_policy)}
+          </span>
+          <span
+            :if={Decimal.compare(board.facility.cancellation_premium, 0) == :gt}
+            class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"
+          >
+            +{percent(board.facility.cancellation_premium)} flexible premium
+          </span>
+          <span class="ml-auto inline-flex items-center gap-1.5 font-medium text-zinc-500 dark:text-zinc-400">
+            <.icon name="hero-calendar" class="size-4" /> {board.active_count} active today
+          </span>
+        </div>
+
+        <div class="flex-1 p-5">
+          <ul :if={board.bookings != []} role="list" class="space-y-3">
+            <li
+              :for={booking <- board.bookings}
+              id={"booking-#{booking.id}"}
+              class={[
+                "rounded-xl border p-4 transition duration-200",
+                status_card_class(booking.status)
+              ]}
+            >
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class={[
+                    "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                    status_icon_wrap_class(booking.status)
+                  ]}>
+                    <.icon name={status_icon(booking.status)} class="size-5" />
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">
+                      {time_range(booking)}
+                      <span class="font-normal text-zinc-400 dark:text-zinc-500">· {booking.hours}h</span>
+                    </p>
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      {money(booking.agreed_hourly_rate)}/hr · total {money(booking.total_price)}
+                    </p>
+                  </div>
+                </div>
+                <.status_badge status={booking.status} />
+              </div>
+
+              <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div class="flex items-center gap-1.5">
+                  <dt class="font-medium text-zinc-400 dark:text-zinc-500">Policy</dt>
+                  <dd>{policy_label(booking.cancellation_policy)}</dd>
+                </div>
+                <div :if={booking.status == :pending} class="flex items-center gap-1.5">
+                  <dt class="font-medium text-zinc-400 dark:text-zinc-500">Expires</dt>
+                  <dd class="tabular-nums">{expiry_label(booking.expires_at)}</dd>
+                </div>
+              </dl>
+
+              <div
+                :if={booking.status in [:pending, :confirmed]}
+                class="mt-4 flex flex-wrap items-center gap-2"
+              >
+                <button
+                  :if={booking.confirmable?}
+                  type="button"
+                  phx-click="confirm"
+                  phx-value-id={booking.id}
+                  phx-disable-with="Confirming…"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition duration-150 hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-[0.98] phx-click-loading:cursor-wait phx-click-loading:opacity-60"
+                >
+                  <.icon name="hero-check" class="size-3.5" /> Confirm booking
+                </button>
+                <button
+                  type="button"
+                  phx-click="cancel"
+                  phx-value-id={booking.id}
+                  phx-disable-with="Cancelling…"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm transition duration-150 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 active:scale-[0.98] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 phx-click-loading:cursor-wait phx-click-loading:opacity-60"
+                >
+                  <.icon name="hero-x-mark" class="size-3.5" /> Cancel
+                </button>
+              </div>
+            </li>
+          </ul>
+
+          <div
+            :if={board.bookings == []}
+            class="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 px-4 py-10 text-center dark:border-zinc-800"
+          >
+            <.icon name="hero-sparkles" class="size-6 text-zinc-300 dark:text-zinc-600" />
+            <p class="mt-2 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+              No bookings today
+            </p>
+            <p class="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+              This slot is open — agents can negotiate through the arbiter.
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</Layouts.app>

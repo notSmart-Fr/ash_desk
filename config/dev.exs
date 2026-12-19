@@ -5,14 +5,25 @@ config :ash,
   keyset_signing_secret: "/aysPZE6STMe+u7hPjow750v6N81azy5Cof7TCbcz/U"
 
 # Configure your database
-config :ash_desk, AshDesk.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  database: "ash_desk_dev",
-  stacktrace: true,
-  show_sensitive_data_on_connection_error: true,
-  pool_size: 10
+repo_config =
+  if database_url = System.get_env("DATABASE_URL") do
+    [url: database_url, ssl: true]
+  else
+    [
+      username: "postgres",
+      password: "postgres",
+      hostname: "localhost",
+      database: "ash_desk_dev"
+    ]
+  end
+
+config :ash_desk,
+       AshDesk.Repo,
+       Keyword.merge(repo_config,
+         stacktrace: true,
+         show_sensitive_data_on_connection_error: true,
+         pool_size: 10
+       )
 
 # For development, we disable any cache and enable
 # debugging and code reloading.

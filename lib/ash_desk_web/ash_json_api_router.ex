@@ -1,5 +1,5 @@
 defmodule AshDeskWeb.AshJsonApiRouter do
   use AshJsonApi.Router,
-    domains: [],
+    domains: [AshDesk.BookingDomain],
     open_api: "/open_api"
 end
