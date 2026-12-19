@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: booking_domain
+title: Booking Domain & Application Kernel
+scope:
+    - ash_desk/lib/ash_desk/booking_domain/
+    - ash_desk/lib/ash_desk/application.ex
+    - ash_desk/lib/ash_desk/repo.ex
+    - ash_desk/lib/ash_desk/mailer.ex
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e9db90d1-14aa-4695-956e-558fb6bca8ac
+kk_cards:
+    architecture_design:
+        id: 0c98a347-4aea-4a51-b7a1-5e869d07f41f
+        title: Booking Domain & Application Kernel
+    coding_conventions:
+        id: cd219535-6d3e-4f0a-84d4-5a52d95bf1fb
+        title: Booking Domain & Application Kernel
+    overview:
+        id: 5966ba06-4412-4a5b-b425-d11cb333b1c9
+        title: Booking Domain & Application Kernel
+    tech_stack:
+        id: b51b1b40-ca59-4339-b9ac-94440fabe4c7
+        title: Booking Domain & Application Kernel
+    unique_setup_and_commands:
+        id: fb11527a-5597-438d-9020-4e6af7f9e75b
+        title: Booking Domain & Application Kernel

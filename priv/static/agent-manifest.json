@@ -108,6 +108,104 @@
         "effect": "irreversible",
         "irreversible": true
       }
+    },
+    "inputSchemas": {
+      "search_facilities": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional search words matched against facility name or category."
+          }
+        },
+        "additionalProperties": false
+      },
+      "booking_status": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      },
+      "submit_offer": {
+        "type": "object",
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Facility id from search_facilities."
+          },
+          "start_time": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 64,
+            "description": "Start date and time as an ISO-8601 UTC date-time within the next 365 days."
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Number of hours to book."
+          },
+          "max_budget": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum total budget for the whole booking."
+          },
+          "include_flexible_cancellation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ask for the flexible 24h cancellation option when the facility offers it."
+          }
+        },
+        "required": [
+          "facility_id",
+          "start_time",
+          "hours",
+          "max_budget"
+        ],
+        "additionalProperties": false
+      },
+      "confirm_booking": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      },
+      "cancel_booking": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
     }
   }
 }

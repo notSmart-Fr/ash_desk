@@ -1,0 +1,1 @@
+Phoenix controllers serving the public HTML home page, JSON:API facility listings, Markdown discovery endpoints, and default error renderers for AshDesk's booking web layer.

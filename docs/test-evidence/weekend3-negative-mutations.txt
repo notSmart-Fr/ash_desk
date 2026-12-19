@@ -1,0 +1,43 @@
+=== temp copy baseline ===
+TMP=C:/Users/yasir/AppData/Local/Temp/tmp.KWlSvBFCIr
+UNIVERSAL_BRIDGE_OK 83 checks
+BASELINE_EXIT=0
+=== MUTATION 1: disable WebMCP registerTool detection ===
+UNIVERSAL_BRIDGE_FAIL: AssertionError [ERR_ASSERTION]: WebMCP result
++ actual - expected
+
+  {
++   count: 0,
++   status: 'skipped',
++   via: null
+-   count: 5,
+MUT1_EXIT=1
+=== MUTATION 2: disable irreversible confirmation guard ===
+111:    if (false && irreversible) {
+UNIVERSAL_BRIDGE_FAIL: AssertionError [ERR_ASSERTION]: irreversible action refuses when confirmation is declined
++ actual - expected
+
+  {
++   agreed_rate: '100.00',
++   agreed_rate_unit: 'hourly',
++   booking_id: 'book-agreed',
++   cancellation_policy: 'non_refundable',
+MUT2_EXIT=1
+=== MUTATION 3: break a tool name/effect in actions.js (submit_offer effect read) ===
+mutated submit_offer effect -> read at offset 9134
+UNIVERSAL_BRIDGE_FAIL: AssertionError [ERR_ASSERTION]: confirmation request carries effect
++ actual - expected
+
++ 'read'
+- 'irreversible'
+
+    at eq (file:///C:/Users/yasir/AppData/Local/Temp/tmp.KWlSvBFCIr/test/support/universal_bridge_harness.mjs:17:10)
+    at main (file:///C:/Users/yasir/AppData/Local/Temp/tmp.KWlSvBFCIr/test/support/universal_bridge_harness.mjs:277:3)
+MUT3_EXIT=1
+=== MUTATION 4: remove toolMetadata from manifest ===
+UNIVERSAL_BRIDGE_OK 83 checks
+MUT4_EXIT=0
+=== restore + confirm baseline again ===
+UNIVERSAL_BRIDGE_OK 83 checks
+RESTORED_EXIT=0
+TEMP_REMOVED=0

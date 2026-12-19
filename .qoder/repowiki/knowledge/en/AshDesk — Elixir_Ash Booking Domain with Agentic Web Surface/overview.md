@@ -1,0 +1,1 @@
+Phoenix + Ash Framework project that models a facility-booking domain as an OTP application, exposes it via Phoenix controllers/LiveView, and ships generated JS/JSON manifests so external agents can discover and book resources over HTTP.

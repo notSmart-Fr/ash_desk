@@ -1,0 +1,24 @@
+Getting extensions in current project...
+Running setup for AshPostgres.DataLayer...
+Running ExUnit with seed: 0, max_cases: 1
+
+
+AshDeskWeb.UniversalBridgeTest [test/ash_desk_web/universal_bridge_test.exs]
+  * test universal bridge and discovery assets are served with CORS and preflight [L#21]  * test universal bridge and discovery assets are served with CORS and preflight (69.4ms) [L#21]
+  * test static JSON assets use application/json while API responses stay JSON:API [L#39]  * test static JSON assets use application/json while API responses stay JSON:API (219.1ms) [L#39]
+  * test universal-bridge.js registers into stub Cognizant registry and WebMCP in Node [L#70]  * test universal-bridge.js registers into stub Cognizant registry and WebMCP in Node (127.0ms) [L#70]
+
+AshDeskWeb.AgenticGeneratorTest [test/ash_desk_web/agentic_generator_test.exs]
+  * test generator is deterministic, byte-stable and matches the files on disk [L#33]  * test generator is deterministic, byte-stable and matches the files on disk (10.8ms) [L#33]
+  * test all generated JSON outputs parse and contain no private identifiers [L#57]  * test all generated JSON outputs parse and contain no private identifiers (4.9ms) [L#57]
+  * test reference build_network conformance passes for the generated HOCON and manifest [L#71]  * test reference build_network conformance passes for the generated HOCON and manifest (82.1ms) [L#71]
+  * test tool definitions derive from public Ash actions, arguments and JSON:API routes [L#97]  * test tool definitions derive from public Ash actions, arguments and JSON:API routes (0.1ms) [L#97]
+  * test manifest keeps toolMetadata exact and adds action inputSchemas separately [L#230]  * test manifest keeps toolMetadata exact and adds action inputSchemas separately (0.5ms) [L#230]
+  * test NANDA Agent Facts Card describes the five public tools and endpoints [L#262]  * test NANDA Agent Facts Card describes the five public tools and endpoints (0.6ms) [L#262]
+  * test generated network embeds Ash action descriptions and public discovery files [L#327]  * test generated network embeds Ash action descriptions and public discovery files (0.7ms) [L#327]
+  * test mix task ash_agentic_web.gen is available [L#389]  * test mix task ash_agentic_web.gen is available (2.0ms) [L#389]
+
+Finished in 0.8 seconds (0.00s async, 0.8s sync)
+
+Result: 11 passed
+TRACE_NEW_EXIT=0

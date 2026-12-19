@@ -1,0 +1,1 @@
+Test suite covering agent-linking Chrome CDP integration and the skills/agentify-website runtime, using Node-based MJS test harnesses with stubbed LLMs, browsers, and fixture sites.

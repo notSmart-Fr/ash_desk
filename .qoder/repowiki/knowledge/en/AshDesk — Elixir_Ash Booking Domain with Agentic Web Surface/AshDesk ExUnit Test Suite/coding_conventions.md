@@ -1,0 +1,4 @@
+- Data-layer tests use `use AshDesk.DataCase` and access the repo via `AshDesk.Repo` imported by the case template.
+- Connection-oriented tests use `use AshDeskWeb.ConnCase`, which supplies `@endpoint AshDeskWeb.Endpoint` and a `conn` fixture from `Phoenix.ConnTest.build_conn/0`.
+- Database mutation tests opt out of asynchronous execution by using `async: false`, since the module doc warns async mode is not recommended outside PostgreSQL setups.
+- Changeset validation assertions go through the shared `errors_on(changeset)` helper rather than inspecting changesets directly.

@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: web_layer/page_controllers
+title: Public Web Controllers & Page Templates
+scope:
+    - ash_desk/lib/ash_desk_web/controllers/
+source_files: []
+depends_on: []
+related_to:
+    - path: tests
+      reason: test/controllers/page_controller_test.exs exercises PageController routes for home, JSON:API listing, Markdown discovery.
+kk_module_id: 7e444455-6f51-4ea6-ba68-41c950a0a1f1
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 51f8192d-36a3-4dac-8595-c20ad69ef11e
+        title: Public Web Controllers & Page Templates
+    coding_conventions:
+        id: b3f0283c-bb76-4d31-94a4-e02e9e3795c5
+        title: Public Web Controllers & Page Templates
+    overview:
+        id: 44d7f282-bab2-46ac-a197-cde5f9b7f7f1
+        title: Public Web Controllers & Page Templates
+    tech_stack:
+        id: 682c868d-7444-49b0-b415-865d9ba63f8f
+        title: Public Web Controllers & Page Templates

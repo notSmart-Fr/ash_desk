@@ -1,0 +1,1 @@
+Rebuild the generated runtime artefacts by running `node scripts/build_network.mjs` (reads `templates/network.hocon` and writes `runtime/generated/{graph,sly_data,validation}.gen.mjs`). Local development of the bundled page uses `scripts/serve_site.mjs`, while `scripts/check_partner.mjs` validates downstream partner integrations against the network spec.

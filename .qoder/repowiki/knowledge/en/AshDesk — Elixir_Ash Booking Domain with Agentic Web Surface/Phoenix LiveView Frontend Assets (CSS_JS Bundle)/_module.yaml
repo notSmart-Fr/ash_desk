@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: assets
+title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+scope:
+    - ash_desk/assets/
+source_files: []
+depends_on: []
+related_to:
+    - path: static_priv
+      reason: The Tailwind+DaisyUI source under assets builds into priv/static/assets/js/app.css and js/app.js shipped as static_priv artifacts.
+kk_module_id: 1317c9c0-debf-47b2-9aea-830e8f52961b
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 651ff377-cae0-4e81-a26a-751f37eb5c96
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+    coding_conventions:
+        id: 4995ca91-d1db-493c-af11-5f960057e7b6
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+    overview:
+        id: e0911d48-b8c5-4301-bfd5-cb138a969eb3
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+    tech_stack:
+        id: 37cbe741-1b9c-4d58-89f8-ff9956b101cf
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+    unique_setup_and_commands:
+        id: a90c6c38-b8c9-4498-97b6-88c43dab31f5
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)

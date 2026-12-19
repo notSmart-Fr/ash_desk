@@ -1,0 +1,56 @@
+schema_version: 1
+module_path: root
+title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+scope:
+    - ash_desk/mix.exs
+    - ash_desk/.formatter.exs
+    - ash_desk/.gitignore
+    - ash_desk/AGENTS.md
+    - ash_desk/README.md
+    - ash_desk/Architecture.md
+    - ash_desk/mix.lock
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: e79bac84-14f6-4a6e-90f7-cee3fa67cebb
+kk_cards:
+    architecture_design:
+        id: 26ce1796-db5c-4af5-be21-dcfb751753a1
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+    coding_conventions:
+        id: c51af135-4781-4127-a6ad-926443bf40a8
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+    overview:
+        id: 4d19cbef-fc4e-47c6-a575-cbb37e91bb56
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+    tech_stack:
+        id: 0646927d-b45b-4de9-909f-c36e920cb584
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+    unique_setup_and_commands:
+        id: 7e4b8342-9032-40df-984c-f0ead5b73a4b
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+    build_system:
+        id: de61fb7d-f0f7-4d26-9d0e-50113e7c99d3
+        title: "Build System: Mix-based Phoenix/Ash Build with Assets Pipeline"
+    configuration_system:
+        id: 72e0622c-e5fc-411f-9ba1-a1a73b48215e
+        title: Phoenix/Mix Environment-Layered Configuration with Runtime Secrets
+    dependency_management:
+        id: 91e8b0bb-8a15-480d-b445-2a6805068697
+        title: Mix/Hex Dependency Management with Git-Sourced Static Assets
+    error_handling:
+        id: d7d44806-ec99-4c84-a2e6-ca2145efa152
+        title: Error Handling in AshDesk — `{:ok, :error}` tuples and Ash.Error
+    frontend_style:
+        id: a65e15bc-403e-4674-b72a-f63a23bc0063
+        title: Phoenix LiveView + Tailwind 4 + daisyUI Theming
+    logging_system:
+        id: 890c039d-cdd0-4369-8ebd-7839d41a4472
+        title: Elixir :logger with Phoenix request_id metadata, no application-level log calls
+kk_repo_cards:
+    - build_system
+    - configuration_system
+    - dependency_management
+    - error_handling
+    - frontend_style
+    - logging_system

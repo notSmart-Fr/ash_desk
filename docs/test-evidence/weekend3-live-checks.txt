@@ -1,0 +1,55 @@
+=== DATE ===
+2026-12-19T12:22:40Z
+=== GET static + discovery assets ===
+GET /agent-manifest.json                           -> 200|application/json|5873 | ACAO=*
+GET /ash_desk.network.json                         -> 200|application/json|13727 | ACAO=*
+GET /links.json                                    -> 200|application/json|59 | ACAO=*
+GET /agent-mcp.json                                -> 200|application/json|216 | ACAO=*
+GET /.well-known/agent-facts.json                  -> 200|application/json|9738 | ACAO=*
+GET /.well-known/nsdeploy.json                     -> 200|application/json|310 | ACAO=*
+GET /.well-known/nsdeploy-agent.json               -> 200|application/json|216 | ACAO=*
+GET /bridge/agent-manifest.json                    -> 200|application/json|98 | ACAO=<none>
+GET /universal-bridge.js                           -> 200|text/javascript|11486 | ACAO=*
+GET /actions.js                                    -> 200|text/javascript|11504 | ACAO=*
+GET /.well-known/search                            -> 200|text/markdown; charset=utf-8|1449 | ACAO=*
+GET /llms.txt                                      -> 200|text/plain; charset=utf-8|2443 | ACAO=<none>
+GET /runtime/index.js                              -> 200|text/javascript|6282 | ACAO=<none>
+GET /assets/js/app.js                              -> 200|text/javascript|1226991 | ACAO=<none>
+=== GET non-exposed / API paths ===
+GET /                                              -> 200|text/html; charset=utf-8|42478 | ACAO=<none>
+GET /api/facilities                                -> 200|application/vnd.api+json|819 | ACAO=<none>
+GET /api/bookings/00000000-0000-4000-8000-000000000000/status -> 404|application/vnd.api+json|240 | ACAO=<none>
+GET /bridge/ash_desk.network.json                  -> 404|text/html; charset=utf-8|72724 | ACAO=<none>
+GET /assets/ash_desk.network.json                  -> 404|text/html; charset=utf-8|72724 | ACAO=<none>
+=== 404 status body (JSON:API) ===
+{"errors":[{"code":"not_found","id":"6e8582ae-efc0-4cd6-a268-ac4c229dad8a","meta":{},"status":"404","title":"Entity Not Found","detail":"No booking record found with `id: 00000000-0000-4000-8000-000000000000`"}],"jsonapi":{"version":"1.0"}}
+=== API content-type check: invalid POST /api/negotiations (no row created) ===
+POST /api/negotiations ({"data":{}}) -> 400|application/vnd.api+json|1089 | ACAO=<none>
+{"errors":[{"code":"required","id":"2132c917-7497-4de9-950d-4f632baea432","meta":{},"status":"400","title":"Required","source":{"pointer":"/data/caller_fingerprint"},"detail":"is required"},{"code":"required","id":"f7159af0-4897-47c1-801a-40ec84d73aee","meta":{},"status":"400","title":"Required","source":{"pointer":"/data/facility_id"},"detail":"is required"},{"code":"required","id":"81aad885-e978
+=== OPTIONS preflight on covered paths ===
+OPTIONS /agent-manifest.json                       -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /ash_desk.network.json                     -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /links.json                                -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /actions.js                                -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /agent-mcp.json                            -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /universal-bridge.js                       -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /.well-known/agent-facts.json              -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /.well-known/nsdeploy.json                 -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /.well-known/nsdeploy-agent.json           -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+OPTIONS /.well-known/search                        -> 204|0 | ACAO=* | methods=GET, HEAD, OPTIONS | headers=Content-Type
+--- OPTIONS on non-covered paths (expect no ACAO, not 204) ---
+OPTIONS /                                          -> 404|73004 | ACAO=<none> | methods=<none> | headers=<none>
+OPTIONS /api/facilities                            -> 404|184 | ACAO=<none> | methods=<none> | headers=<none>
+OPTIONS /bridge/ash_desk.network.json              -> 404|73200 | ACAO=<none> | methods=<none> | headers=<none>
+=== Discovery links referenced in /llms.txt ===
+LLMS_LINK /.well-known/agent-facts.json -> 200|application/json
+LLMS_LINK /.well-known/search -> 200|text/markdown; charset=utf-8
+LLMS_LINK /actions.js -> 200|text/javascript
+LLMS_LINK /agent-manifest.json -> 200|application/json
+LLMS_LINK /agent-mcp.json -> 200|application/json
+SKIP template link /api/bookings/:id/status
+LLMS_LINK /api/facilities -> 200|application/vnd.api+json
+LLMS_LINK /ash_desk.network.json -> 200|application/json
+LLMS_LINK /links.json -> 200|application/json
+LLMS_LINK /llms.txt -> 200|text/plain; charset=utf-8
+LLMS_LINK /universal-bridge.js -> 200|text/javascript

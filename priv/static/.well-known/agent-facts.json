@@ -1,0 +1,315 @@
+{
+  "schema": "nanda-agent-facts-card/v1",
+  "version": "1.0",
+  "name": "AshDesk",
+  "description": "Ask about bookable facilities, public hourly rates and cancellation options, check booking status, and submit, confirm or cancel bookings.",
+  "provider": {
+    "name": "AshDesk",
+    "homepage": "/"
+  },
+  "homepage": "/",
+  "domain": "/",
+  "auth": "none",
+  "agent_network": {
+    "name": "ash_desk",
+    "front_man": "ash_desk_assistant",
+    "manifest": "/agent-manifest.json",
+    "network": "/ash_desk.network.json",
+    "links": "/links.json"
+  },
+  "capabilities": [
+    {
+      "name": "search_facilities",
+      "description": "List facilities with their public details: id, name, category, listed hourly rate, capacity, required tier, cancellation policy and cancellation premium. Optional q filters by name or category in the browser. Changes nothing.",
+      "effect": "read",
+      "irreversible": false,
+      "method": "GET",
+      "path": "/api/facilities",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional search words matched against facility name or category."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "booking_status",
+      "description": "Public status lookup for a booking: id, status and expires_at.",
+      "effect": "read",
+      "irreversible": false,
+      "method": "GET",
+      "path": "/api/bookings/:id/status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_offer",
+      "description": "Deterministically evaluate a negotiation offer against a facility's pricing rules.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "POST",
+      "path": "/api/negotiations",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Facility id from search_facilities."
+          },
+          "start_time": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 64,
+            "description": "Start date and time as an ISO-8601 UTC date-time within the next 365 days."
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Number of hours to book."
+          },
+          "max_budget": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum total budget for the whole booking."
+          },
+          "include_flexible_cancellation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ask for the flexible 24h cancellation option when the facility offers it."
+          }
+        },
+        "required": [
+          "facility_id",
+          "start_time",
+          "hours",
+          "max_budget"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "confirm_booking",
+      "description": "Confirm a pending booking whose offer has not expired.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "PATCH",
+      "path": "/api/bookings/:id/confirm",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "description": "Cancel a pending or confirmed booking.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "PATCH",
+      "path": "/api/bookings/:id/cancel",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_facilities",
+      "description": "List facilities with their public details: id, name, category, listed hourly rate, capacity, required tier, cancellation policy and cancellation premium. Optional q filters by name or category in the browser. Changes nothing.",
+      "effect": "read",
+      "irreversible": false,
+      "method": "GET",
+      "path": "/api/facilities",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Optional search words matched against facility name or category."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "booking_status",
+      "description": "Public status lookup for a booking: id, status and expires_at.",
+      "effect": "read",
+      "irreversible": false,
+      "method": "GET",
+      "path": "/api/bookings/:id/status",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_offer",
+      "description": "Deterministically evaluate a negotiation offer against a facility's pricing rules.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "POST",
+      "path": "/api/negotiations",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Facility id from search_facilities."
+          },
+          "start_time": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 64,
+            "description": "Start date and time as an ISO-8601 UTC date-time within the next 365 days."
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "Number of hours to book."
+          },
+          "max_budget": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Maximum total budget for the whole booking."
+          },
+          "include_flexible_cancellation": {
+            "type": "boolean",
+            "default": false,
+            "description": "Ask for the flexible 24h cancellation option when the facility offers it."
+          }
+        },
+        "required": [
+          "facility_id",
+          "start_time",
+          "hours",
+          "max_budget"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "confirm_booking",
+      "description": "Confirm a pending booking whose offer has not expired.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "PATCH",
+      "path": "/api/bookings/:id/confirm",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancel_booking",
+      "description": "Cancel a pending or confirmed booking.",
+      "effect": "irreversible",
+      "irreversible": true,
+      "method": "PATCH",
+      "path": "/api/bookings/:id/cancel",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Booking id returned when an offer is agreed or shown in the booking status lookup."
+          }
+        },
+        "required": [
+          "booking_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "endpoints": {
+    "manifest": "/agent-manifest.json",
+    "network": "/ash_desk.network.json",
+    "links": "/links.json",
+    "actions": "/actions.js",
+    "universal_bridge": "/universal-bridge.js",
+    "discovery_search": "/.well-known/search",
+    "search": "/.well-known/search",
+    "llms_txt": "/llms.txt",
+    "agent_facts": "/.well-known/agent-facts.json",
+    "agent_mcp": "/agent-mcp.json",
+    "api": {
+      "facilities": "/api/facilities",
+      "booking_status": "/api/bookings/:id/status",
+      "submit_offer": "/api/negotiations",
+      "confirm_booking": "/api/bookings/:id/confirm",
+      "cancel_booking": "/api/bookings/:id/cancel"
+    }
+  }
+}

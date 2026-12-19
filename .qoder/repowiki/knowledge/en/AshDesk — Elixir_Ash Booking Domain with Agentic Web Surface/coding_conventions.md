@@ -1,0 +1,5 @@
+- Application code lives under `lib/ash_desk` (domain) and `lib/ash_desk_web` (phoenix web) with matching `test/ash_desk` and `test/ash_desk_web` directories mirroring the module tree.
+- Configuration is split into `config/config.exs` (shared), per-env files (`dev.exs`, `prod.exs`, `test.exs`), and `config/runtime.exs` for secrets read from environment variables at boot.
+- Generated static artifacts under `priv/static/` (manifests, network topology, links, `actions.js`, `universal-bridge.js`) are produced by the Agentic Web generator and served without code changes.
+- Dev-only tooling (`usage_rules`, `igniter`, `sourceror`, `tidewave`, `phoenix_live_reload`, `esbuild`/`tailwind` installers) is gated behind `only:`/`runtime:` dependency flags in `mix.exs` so prod builds stay minimal.
+- LiveView templates wrap content in `<Layouts.app flash={@flash}>` and use the imported `<.input>` / `<.icon>` components instead of raw form markup or Heroicons modules directly.

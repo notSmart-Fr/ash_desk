@@ -1,0 +1,48 @@
+Getting extensions in current project...
+Running setup for AshPostgres.DataLayer...
+Running ExUnit with seed: 518510, max_cases: 24
+
+.........................................................................................18:22:11.837 [error] Postgrex.Protocol (#PID<0.2747.0> ({Postgrex.Protocol, "neondb"})) disconnected: ** (DBConnection.ConnectionError) owner #PID<0.3368.0> ({:sql_sandbox_owner, %{started_by: #PID<0.3367.0>}}) timed out because it owned the connection for longer than 120000ms (set via the :ownership_timeout option)
+
+
+  1) test agreements agrees at the listed rate when the budget covers the published quote (AshDesk.NegotiationOfferTest)
+     test/ash_desk/negotiation_offer_test.exs:53
+     ** (ExUnit.TimeoutError) test timed out after 60000ms. You can change the timeout:
+
+       1. per test by setting "@tag timeout: x" (accepts :infinity)
+       2. per test module by setting "@moduletag timeout: x" (accepts :infinity)
+       3. globally via "ExUnit.start(timeout: x)" configuration
+       4. by running "mix test --timeout x" which sets timeout
+       5. or by running "mix test --trace" which sets timeout to infinity
+          (useful when using IEx.pry/0)
+
+     where "x" is the timeout given as integer in milliseconds (defaults to 60_000).
+
+     stacktrace:
+       (db_connection 2.10.3) lib/db_connection/holder.ex:313: DBConnection.Holder.checkout_call/5
+       (db_connection 2.10.3) lib/db_connection/holder.ex:71: DBConnection.Holder.checkout/3
+       (db_connection 2.10.3) lib/db_connection.ex:1367: DBConnection.checkout/3
+       (db_connection 2.10.3) lib/db_connection.ex:1616: DBConnection.run_with_retries/5
+       (db_connection 2.10.3) lib/db_connection.ex:821: DBConnection.parsed_prepare_execute/5
+       (db_connection 2.10.3) lib/db_connection.ex:813: DBConnection.prepare_execute/4
+       (postgrex 0.23.0) lib/postgrex.ex:346: Postgrex.binary_query/4
+       (ecto_sql 3.15.0) lib/ecto/adapters/sql.ex:633: Ecto.Adapters.SQL.query!/4
+       (ecto_sql 3.15.0) lib/ecto/adapters/sql.ex:997: Ecto.Adapters.SQL.insert_all/9
+       (ecto 3.15.0) lib/ecto/repo/schema.ex:85: Ecto.Repo.Schema.do_insert_all/6
+       (ash_postgres 2.16.0) lib/data_layer.ex:2850: AshPostgres.DataLayer.do_bulk_create/3
+       (ash_postgres 2.16.0) lib/data_layer.ex:3503: AshPostgres.DataLayer.create/2
+       (ash 3.40.1) lib/ash/behaviour_helpers.ex:62: Ash.BehaviourHelpers.call_and_validate_return/5
+       (ash 3.40.1) lib/ash/actions/create/create.ex:534: anonymous fn/8 in Ash.Actions.Create.commit/3
+       (ash 3.40.1) lib/ash/changeset/changeset.ex:5313: Ash.Changeset.run_around_actions/2
+       (ash 3.40.1) lib/ash/changeset/changeset.ex:4988: anonymous fn/2 in Ash.Changeset.transaction_hooks/2
+       (ash 3.40.1) lib/ash/changeset/changeset.ex:4882: Ash.Changeset.with_hooks/3
+       (ash 3.40.1) lib/ash/actions/create/create.ex:353: Ash.Actions.Create.commit/3
+       (ash 3.40.1) lib/ash/actions/create/create.ex:201: Ash.Actions.Create.do_run/4
+       (ash 3.40.1) lib/ash/actions/create/create.ex:89: Ash.Actions.Create.run/4
+
+..........
+Finished in 258.9 seconds (1.0s async, 257.8s sync)
+
+Result: 99/100 passed
+Failed: 1 test
+TEST_EXIT=2

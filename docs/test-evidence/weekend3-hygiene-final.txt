@@ -1,0 +1,74 @@
+=== HEAD (unchanged) ===
+54f463a1f91cbfe88ee52c16fc04a03d7a089fe6
+54f463a feat(weekend-2): browser runtime, scoped CORS, discovery endpoints, manifest, actions.js, 89 tests
+=== git status --short (final) ===
+ D Architecture..md
+ M config/config.exs
+ M lib/ash_desk_web.ex
+ M lib/ash_desk_web/controllers/discovery_controller.ex
+ M lib/ash_desk_web/plugs/agentic_cors.ex
+ M priv/static/actions.js
+ M priv/static/agent-manifest.json
+ M priv/static/ash_desk.network.json
+?? Architecture.md
+?? docs/mime-static-json.md
+?? docs/test-evidence/weekend3-ash-fidelity.txt
+?? docs/test-evidence/weekend3-compile-dev.txt
+?? docs/test-evidence/weekend3-compile-test.txt
+?? docs/test-evidence/weekend3-format.txt
+?? docs/test-evidence/weekend3-generator-determinism.txt
+?? docs/test-evidence/weekend3-harnesses.txt
+?? docs/test-evidence/weekend3-hygiene-final.txt
+?? docs/test-evidence/weekend3-live-checks.txt
+?? docs/test-evidence/weekend3-negative-mutations.txt
+?? docs/test-evidence/weekend3-retest-negotiation.txt
+?? docs/test-evidence/weekend3-secret-static-scan.txt
+?? docs/test-evidence/weekend3-test-run-rerun.txt
+?? docs/test-evidence/weekend3-test-run.txt
+?? docs/test-evidence/weekend3-trace-new-tests.txt
+?? docs/test-evidence/weekend3-tree-integrity.txt
+?? docs/universal-bridge.md
+?? lib/ash_desk/agentic_web/
+?? lib/mix/
+?? priv/static/.well-known/
+?? priv/static/agent-mcp.json
+?? priv/static/ash_desk.hocon
+?? priv/static/universal-bridge.js
+?? test/ash_desk_web/agentic_generator_test.exs
+?? test/ash_desk_web/universal_bridge_test.exs
+?? test/support/universal_bridge_harness.mjs
+=== git diff --stat (final) ===
+ Architecture..md                                   | 70 ---------------
+ config/config.exs                                  |  5 +-
+ lib/ash_desk_web.ex                                |  2 +-
+ .../controllers/discovery_controller.ex            |  3 +
+ lib/ash_desk_web/plugs/agentic_cors.ex             | 10 ++-
+ priv/static/actions.js                             | 99 ++++++++++++++--------
+ priv/static/agent-manifest.json                    | 98 +++++++++++++++++++++
+ priv/static/ash_desk.network.json                  | 14 +--
+ 8 files changed, 184 insertions(+), 117 deletions(-)
+=== port 4000 ===
+PORT_4000_FREE
+=== evidence files ===
+-rw-r--r-- 1 yasir 197609 18499 Dec 19 18:18 docs/test-evidence/weekend3-ash-fidelity.txt
+-rw-r--r-- 1 yasir 197609    48 Dec 19 18:18 docs/test-evidence/weekend3-compile-dev.txt
+-rw-r--r-- 1 yasir 197609    48 Dec 19 18:18 docs/test-evidence/weekend3-compile-test.txt
+-rw-r--r-- 1 yasir 197609     0 Dec 19 18:18 docs/test-evidence/weekend3-format.txt
+-rw-r--r-- 1 yasir 197609 11528 Dec 19 18:18 docs/test-evidence/weekend3-generator-determinism.txt
+-rw-r--r-- 1 yasir 197609  2104 Dec 19 18:18 docs/test-evidence/weekend3-harnesses.txt
+-rw-r--r-- 1 yasir 197609  2262 Dec 19 18:27 docs/test-evidence/weekend3-hygiene-final.txt
+-rw-r--r-- 1 yasir 197609  5047 Dec 19 18:22 docs/test-evidence/weekend3-live-checks.txt
+-rw-r--r-- 1 yasir 197609  1457 Dec 19 18:19 docs/test-evidence/weekend3-negative-mutations.txt
+-rw-r--r-- 1 yasir 197609  5808 Dec 19 18:24 docs/test-evidence/weekend3-retest-negotiation.txt
+-rw-r--r-- 1 yasir 197609  2680 Dec 19 18:18 docs/test-evidence/weekend3-secret-static-scan.txt
+-rw-r--r-- 1 yasir 197609   324 Dec 19 18:26 docs/test-evidence/weekend3-test-run-rerun.txt
+-rw-r--r-- 1 yasir 197609  3192 Dec 19 18:22 docs/test-evidence/weekend3-test-run.txt
+-rw-r--r-- 1 yasir 197609  2392 Dec 19 18:26 docs/test-evidence/weekend3-trace-new-tests.txt
+-rw-r--r-- 1 yasir 197609  1429 Dec 19 18:17 docs/test-evidence/weekend3-tree-integrity.txt
+=== repo stray scan ===
+STRAY_SCAN_DONE
+=== new test files count check ===
+test/ash_desk_web/agentic_generator_test.exs:8
+test/ash_desk_web/universal_bridge_test.exs:3
+=== manifest/docs file mtimes unchanged content check ===
+TEST_RUNTIME_DIFF_DONE

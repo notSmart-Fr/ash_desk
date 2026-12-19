@@ -1,0 +1,1 @@
+Client-side runtime, templates and scripts that turn an arbitrary website into an LLM-driven agent with sandboxed action execution, MCP/LLM providers and network graph orchestration.

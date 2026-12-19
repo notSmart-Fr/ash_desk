@@ -1,0 +1,4 @@
+- Tests use ES modules (`.mjs`) and assert failures via thrown errors or native `assert` rather than an external test framework.
+- External services (LLM providers, HTTP endpoints) are replaced with co-located `mock_*.mjs` / `fake_*.mjs` helpers kept alongside the tests that consume them.
+- Multi-site scenarios are modeled as self-contained `fixtures/<site_name>` trees mirroring the production `.well-known/`, `bridge/`, and manifest structure, and served by a small local server.
+- Every runtime subsystem exposes a single-file test module named `<subject>.test.mjs` colocated with its implementation under `runtime/`.

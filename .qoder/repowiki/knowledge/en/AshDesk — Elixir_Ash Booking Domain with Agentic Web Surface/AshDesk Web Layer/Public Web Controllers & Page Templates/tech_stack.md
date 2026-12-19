@@ -1,0 +1,1 @@
+Phoenix 4-style controllers with HEEx templates; JSON:API responses built manually against `application/vnd.api+json`; Markdown returned as `text/markdown`; asset paths referenced for agent runtime (agent-manifest.json, ash_desk.network.json, universal-bridge.js) served elsewhere.

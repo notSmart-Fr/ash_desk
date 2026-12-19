@@ -1,0 +1,1 @@
+Markdown reference documentation for the Agentic Web project, covering the worldwide MVP spec, quickstart guide, agentic websites concept, and provider integrations.

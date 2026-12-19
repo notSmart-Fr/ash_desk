@@ -1,0 +1,1 @@
+Markdown report plus plain-text shell logs captured with `$ command -> EXIT=N` notation; Node v24.20.0 executed the harness via `System.cmd("node", …)` in the associated test suite.

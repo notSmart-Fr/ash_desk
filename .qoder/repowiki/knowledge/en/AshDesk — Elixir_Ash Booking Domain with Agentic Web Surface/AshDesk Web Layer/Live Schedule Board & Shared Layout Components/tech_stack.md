@@ -1,0 +1,1 @@
+Phoenix LiveView + Phoenix.Component; Ash Framework data access with Ecto-backed domain entities; Tailwind CSS augmented by daisyUI for theming; Heroicons via `@icon`; live updates driven by Phoenix.PubSub on topic `bookings:changes`.

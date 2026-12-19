@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: agentic_web_reference
+title: Agentic Web Reference Implementation
+scope:
+    - ash_desk/_reference/agentic-web/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: da2c7f0c-c701-4199-8d96-68ea51241b5a
+kk_ordinal: 7
+kk_cards:
+    architecture_design:
+        id: 91998303-b79f-4f30-81f4-16cd640ad7d4
+        title: Agentic Web Reference Implementation
+    coding_conventions:
+        id: a015a04f-94ab-4693-bee9-1f50b8251a1e
+        title: Agentic Web Reference Implementation
+    overview:
+        id: 697220d6-a430-4005-beab-9be67dd97c8c
+        title: Agentic Web Reference Implementation
+    tech_stack:
+        id: ad2fd36f-7aa0-4f05-8371-b7bbc32b0b90
+        title: Agentic Web Reference Implementation
+    unique_setup_and_commands:
+        id: bda476ce-4ca4-4147-9fe4-d227b672225d
+        title: Agentic Web Reference Implementation

@@ -1,0 +1,1 @@
+Elixir/Ecto migrations + gettext PO/POT internationalization; JSON Manifest-driven JS runtime under `static/runtime/` including generated graph/sly_data/validation schemas and sandbox worker architecture.

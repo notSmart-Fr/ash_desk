@@ -1,0 +1,9 @@
+Getting extensions in current project...
+Running setup for AshPostgres.DataLayer...
+Running ExUnit with seed: 570875, max_cases: 24
+
+....................................................................................................
+Finished in 116.9 seconds (0.9s async, 116.0s sync)
+
+Result: 100 passed
+TEST_RERUN_EXIT=0

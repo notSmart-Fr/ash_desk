@@ -1,0 +1,1 @@
+Elixir/Phoenix configuration for the AshDesk application, defining compile-time app settings per environment and runtime secrets loaded from environment variables.

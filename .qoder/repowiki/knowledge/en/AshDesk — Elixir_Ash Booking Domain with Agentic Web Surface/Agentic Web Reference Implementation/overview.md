@@ -1,0 +1,1 @@
+Self-contained reference repository for the Agentic Web MVP, providing docs, a shared agentify runtime + templates, sample websites, and an integrated test suite that together validate the LLM-driven site-execution model.

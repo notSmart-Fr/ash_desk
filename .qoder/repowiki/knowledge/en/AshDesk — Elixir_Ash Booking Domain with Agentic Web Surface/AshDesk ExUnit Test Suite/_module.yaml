@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: tests
+title: AshDesk ExUnit Test Suite
+scope:
+    - ash_desk/test/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: f9805616-4f40-4d4d-ac18-3a1acd9aa4cb
+kk_ordinal: 5
+kk_cards:
+    architecture_design:
+        id: 68302663-014f-4287-ad2c-eff114e7bf30
+        title: AshDesk ExUnit Test Suite
+    coding_conventions:
+        id: ad9a70d5-0306-4ba5-abfa-e60442bb096a
+        title: AshDesk ExUnit Test Suite
+    overview:
+        id: e432852c-1132-404a-b663-e96ebe5553c7
+        title: AshDesk ExUnit Test Suite
+    tech_stack:
+        id: 832e74cf-2e91-4e70-9d64-aad545745cd2
+        title: AshDesk ExUnit Test Suite
+    unique_setup_and_commands:
+        id: d91f4a3f-004a-49a0-ae3f-b1905bbc442a
+        title: AshDesk ExUnit Test Suite

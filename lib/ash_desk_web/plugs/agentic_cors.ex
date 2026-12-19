@@ -8,6 +8,8 @@ defmodule AshDeskWeb.Plugs.AgenticCors do
     * `/<name>.network.json`
     * `/links.json`
     * `/actions.js`
+    * `/agent-mcp.json`
+    * `/universal-bridge.js`
     * anything under `/.well-known/`
 
   `OPTIONS` requests on those paths are answered with `204` and the preflight
@@ -18,7 +20,13 @@ defmodule AshDeskWeb.Plugs.AgenticCors do
 
   @behaviour Plug
 
-  @exact_paths ["/agent-manifest.json", "/links.json", "/actions.js"]
+  @exact_paths [
+    "/agent-manifest.json",
+    "/links.json",
+    "/actions.js",
+    "/agent-mcp.json",
+    "/universal-bridge.js"
+  ]
   @network_path ~r|^/[^/]+\.network\.json$|
 
   @impl Plug

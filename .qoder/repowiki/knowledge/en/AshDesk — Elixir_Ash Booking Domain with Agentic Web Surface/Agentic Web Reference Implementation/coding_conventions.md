@@ -1,0 +1,5 @@
+- Every demo follows the same paired layout: a plain site sibling to its `*_agentified` counterpart sharing fonts, styles, and a renamed js directory.
+- Agent-capable sites expose their network graph via an `<name>.hocon` file plus a generated `<name>.network.json` pair placed next to the HTML entry point.
+- Runtime code lives under `runtime/` with a fixed set of modules (`index.js`, `kernel.js`, `engine.js`, `runner.js`, `sandbox*`, `llm*`, `model*`) and type declarations regenerated into `runtime/generated/`.
+- Cross-origin action bridges are deployed via `bridge/action-bridge.html` + `bridge/bridge-actions.js` together with `.well-known/nsdeploy-agent.json` / `nsdeploy.json` manifest files.
+- Tests use Node MJS harnesses importing stub implementations (`stub_document.mjs`, `fake_browser.mjs`, `mock_openrouter.mjs`) instead of real LLM/network calls.

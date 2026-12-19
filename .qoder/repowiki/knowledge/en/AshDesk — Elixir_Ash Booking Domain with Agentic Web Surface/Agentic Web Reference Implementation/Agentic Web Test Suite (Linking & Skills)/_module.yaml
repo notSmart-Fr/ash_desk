@@ -1,0 +1,28 @@
+schema_version: 1
+module_path: agentic_web_reference/tests
+title: Agentic Web Test Suite (Linking & Skills)
+scope:
+    - ash_desk/_reference/agentic-web/tests/
+source_files: []
+depends_on: []
+related_to:
+    - path: agentic_web_reference/examples
+      reason: Reference MJS harness runs Chrome CDP + skills/agentify-website against Guesthouse/Harbor/Pizza fixture sites.
+kk_module_id: 36b2bdd7-df3e-4ca3-9ac5-7f9bb5b60aa0
+kk_ordinal: 3
+kk_cards:
+    architecture_design:
+        id: 69ac6734-cf88-476f-8597-2c8c5f8f5a9b
+        title: Agentic Web Test Suite (Linking & Skills)
+    coding_conventions:
+        id: 6e59a7b0-c596-49ca-93e5-807a65dcd317
+        title: Agentic Web Test Suite (Linking & Skills)
+    overview:
+        id: 2264f449-d092-4492-bb46-33ce8005f9cd
+        title: Agentic Web Test Suite (Linking & Skills)
+    tech_stack:
+        id: 7cfbe3d4-0815-4ad8-93d5-1ea27aac73f3
+        title: Agentic Web Test Suite (Linking & Skills)
+    unique_setup_and_commands:
+        id: f189fc38-9c6b-450f-9cd7-329865990412
+        title: Agentic Web Test Suite (Linking & Skills)

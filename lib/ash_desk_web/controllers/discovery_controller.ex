@@ -172,6 +172,9 @@ defmodule AshDeskWeb.DiscoveryController do
     - Agent network: `GET /ash_desk.network.json`
     - Links: `GET /links.json`
     - Browser actions: `GET /actions.js` registers the tools `search_facilities`, `booking_status`, `submit_offer`, `confirm_booking` and `cancel_booking`.
+    - Universal bridge: `GET /universal-bridge.js` is a standalone module that loads the manifest and actions and registers them with the Cognizant runtime and Chrome WebMCP when available.
+    - Agent facts card: `GET /.well-known/agent-facts.json` is a NANDA Agent Facts Card describing the public tools and endpoints.
+    - MCP descriptor: `GET /agent-mcp.json` describes the published agent MCP binding.
     - Runtime: `/runtime/` contains the static agentic web runtime.
 
     ## API

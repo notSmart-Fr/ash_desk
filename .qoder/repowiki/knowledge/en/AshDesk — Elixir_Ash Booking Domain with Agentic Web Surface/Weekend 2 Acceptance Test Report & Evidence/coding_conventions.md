@@ -1,0 +1,4 @@
+- Every gate's claim is backed by a `command -> EXIT=N / output` line so results are auditable without rerunning.
+- Evidence is split into a narrative report and an append-only chronological evidence directory keyed by round name (`weekend2-live-checks.txt`, `weekend2-retest-evidence.txt`).
+- The report marks superseded reports inline with `(supersedes the FAIL report of the same date, ...)` rather than deleting older evidence.
+- Verifier actions consistently declare environment loading (`set -a; . ./.env; set +a`) and explicitly note that no secrets/DB URLs/floor values were printed.

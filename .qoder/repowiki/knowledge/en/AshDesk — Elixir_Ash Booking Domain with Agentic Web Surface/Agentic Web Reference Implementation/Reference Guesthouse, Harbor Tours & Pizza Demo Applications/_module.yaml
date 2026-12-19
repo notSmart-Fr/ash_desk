@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: agentic_web_reference/examples
+title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+scope:
+    - ash_desk/_reference/agentic-web/examples/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: ff78fe0e-3cef-45cf-98ae-2cd27c06350d
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 8b07fae0-5027-47ea-a94f-bddeeb29f3a8
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+    coding_conventions:
+        id: 7859bdbd-8b20-42bb-bbd7-d39c9988be7c
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+    overview:
+        id: 928476c2-d273-453f-a767-f1518940d480
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+    tech_stack:
+        id: bd12441f-28aa-47dc-bbaa-10cb2e77a1c4
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+    unique_setup_and_commands:
+        id: 07bbd12e-d478-40b8-a0c7-71a46c291712
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications

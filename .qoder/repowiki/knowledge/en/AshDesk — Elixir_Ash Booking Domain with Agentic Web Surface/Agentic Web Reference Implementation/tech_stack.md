@@ -1,0 +1,1 @@
+Plain HTML/CSS/vanilla ES modules (no bundler in the runtime itself); HOCON for graph/model config; Node MJS for test harnesses and build scripts (`scripts/build_network.mjs`, `check_partner.mjs`, `serve_site.mjs`); generated types under `runtime/generated/` (graph.gen.mjs, sly_data.gen.mjs, validation.gen.mjs) produced from schema files.

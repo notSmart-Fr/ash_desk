@@ -1,0 +1,194 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en
+commit: local
+branch: local
+exported_at: "2026-12-19T12:18:01Z"
+modules:
+    agentic_web_reference:
+        dir_name: Agentic Web Reference Implementation
+        title: Agentic Web Reference Implementation
+        scope:
+            - ash_desk/_reference/agentic-web/
+        source_files: []
+        children:
+            - agentic_web_reference/docs
+            - agentic_web_reference/examples
+            - agentic_web_reference/skills_agentify_website
+            - agentic_web_reference/tests
+        depends_on: []
+        related_to: []
+    agentic_web_reference/docs:
+        dir_name: Agentic Web Reference Documentation
+        title: Agentic Web Reference Documentation
+        scope:
+            - ash_desk/_reference/agentic-web/docs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    agentic_web_reference/examples:
+        dir_name: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+        title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
+        scope:
+            - ash_desk/_reference/agentic-web/examples/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    agentic_web_reference/skills_agentify_website:
+        dir_name: Agentify Website Runtime & Templates
+        title: Agentify Website Runtime & Templates
+        scope:
+            - ash_desk/_reference/agentic-web/skills/agentify-website/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: agentic_web_reference/tests
+              reason: The reference MJS test suite directly tests the agentify-website runtime and skill templates by instantiating them against fixture/example websites.
+            - path: agentic_web_reference/examples
+              reason: Agentify website runtime/templates are applied to example sites to turn them into LLM-driven agents per quickstart docs.
+    agentic_web_reference/tests:
+        dir_name: Agentic Web Test Suite (Linking & Skills)
+        title: Agentic Web Test Suite (Linking & Skills)
+        scope:
+            - ash_desk/_reference/agentic-web/tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: agentic_web_reference/examples
+              reason: Reference MJS harness runs Chrome CDP + skills/agentify-website against Guesthouse/Harbor/Pizza fixture sites.
+    assets:
+        dir_name: Phoenix LiveView Frontend Assets (CSS_JS Bundle)
+        title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
+        scope:
+            - ash_desk/assets/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: static_priv
+              reason: The Tailwind+DaisyUI source under assets builds into priv/static/assets/js/app.css and js/app.js shipped as static_priv artifacts.
+    booking_domain:
+        dir_name: Booking Domain & Application Kernel
+        title: Booking Domain & Application Kernel
+        scope:
+            - ash_desk/lib/ash_desk/booking_domain/
+            - ash_desk/lib/ash_desk/application.ex
+            - ash_desk/lib/ash_desk/repo.ex
+            - ash_desk/lib/ash_desk/mailer.ex
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    config:
+        dir_name: Application Configuration
+        title: Application Configuration
+        scope:
+            - ash_desk/config/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    docs_test_report:
+        dir_name: Weekend 2 Acceptance Test Report & Evidence
+        title: Weekend 2 Acceptance Test Report & Evidence
+        scope:
+            - ash_desk/docs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    root:
+        dir_name: AshDesk — Elixir_Ash Booking Domain with Agentic Web Surface
+        title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
+        scope:
+            - ash_desk/mix.exs
+            - ash_desk/.formatter.exs
+            - ash_desk/.gitignore
+            - ash_desk/AGENTS.md
+            - ash_desk/README.md
+            - ash_desk/Architecture.md
+            - ash_desk/mix.lock
+        source_files: []
+        children:
+            - agentic_web_reference
+            - assets
+            - booking_domain
+            - config
+            - docs_test_report
+            - static_priv
+            - tests
+            - web_layer
+        depends_on: []
+        related_to: []
+    static_priv:
+        dir_name: Static Assets, DB Seeds & I18n Payloads
+        title: Static Assets, DB Seeds & I18n Payloads
+        scope:
+            - ash_desk/priv/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    tests:
+        dir_name: AshDesk ExUnit Test Suite
+        title: AshDesk ExUnit Test Suite
+        scope:
+            - ash_desk/test/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    web_layer:
+        dir_name: AshDesk Web Layer
+        title: AshDesk Web Layer
+        scope:
+            - ash_desk/lib/ash_desk_web/
+        source_files: []
+        children:
+            - web_layer/live_page_views
+            - web_layer/page_controllers
+            - web_layer/router_endpoint
+        depends_on: []
+        related_to:
+            - path: booking_domain
+              reason: LiveView schedule_board_live.ex aliases BookingDomain.Facility and queries facilities/bookings.
+    web_layer/live_page_views:
+        dir_name: Live Schedule Board & Shared Layout Components
+        title: Live Schedule Board & Shared Layout Components
+        scope:
+            - ash_desk/lib/ash_desk_web/live/
+            - ash_desk/lib/ash_desk_web/components/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: tests
+              reason: schedule_board_live_test.exs drives ScheduleBoardLive via Phoenix.LiveViewTest against live_page_views.
+    web_layer/page_controllers:
+        dir_name: Public Web Controllers & Page Templates
+        title: Public Web Controllers & Page Templates
+        scope:
+            - ash_desk/lib/ash_desk_web/controllers/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: tests
+              reason: test/controllers/page_controller_test.exs exercises PageController routes for home, JSON:API listing, Markdown discovery.
+    web_layer/router_endpoint:
+        dir_name: Phoenix HTTP Endpoint & Router Wiring
+        title: Phoenix HTTP Endpoint & Router Wiring
+        scope:
+            - ash_desk/lib/ash_desk_web/endpoint.ex
+            - ash_desk/lib/ash_desk_web/router.ex
+            - ash_desk/lib/ash_desk_web/plugs/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: static_priv
+              reason: endpoint.ex plugs Plug.Static against priv/static assets (app.js/app.css) compiled from assets source into static_priv.

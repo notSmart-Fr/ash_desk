@@ -1,0 +1,1 @@
+DB seeding runs via `mix run priv/repo/seeds.exs` (idempotent by name lookup); i18n entries are refreshed with `mix gettext.extract --merge` or `mix gettext.merge` per the file header comments.

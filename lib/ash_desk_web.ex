@@ -19,7 +19,7 @@ defmodule AshDeskWeb do
 
   def static_paths,
     do:
-      ~w(assets fonts images favicon.ico robots.txt runtime agent-manifest.json ash_desk.network.json links.json actions.js bridge)
+      ~w(assets fonts images favicon.ico robots.txt runtime agent-manifest.json ash_desk.network.json links.json actions.js agent-mcp.json universal-bridge.js .well-known bridge)
 
   def router do
     quote do

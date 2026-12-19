@@ -1,0 +1,8 @@
+Flat `priv/` payload directory organised into four independent subtrees with one-way dependency direction (runtime code depends on manifests; nothing here depends on application modules):
+- `repo/migrations/`: timestamped Ecto migrations (`20261210052848_add_oban.exs`, `..._initialize_extensions`, `..._add_booking_domain`, `..._add_counts_as_probe`) that build the `oban` queue and the booking/negotiation domain schema set.
+- `repo/seeds.exs`: idempotent facility seed script that queries by name before creating and uses an admin actor context.
+- `resource_snapshots/repo/{bookings,facilities,negotiation_offers}/*.json`: Ecto schema/resource snapshot versions mirroring the migration set, plus `extensions.json`.
+- `gettext/en/LC_MESSAGES/errors.po`: English translation source pulled from `errors.pot`; updated via `mix gettext.extract --merge` / `mix gettext.merge`.
+- `static/`: front-end bundle — CSS/JS asset directories, `agent-manifest.json` declaring networks, LLM router, peer policy, actions, tool metadata and JSON Schema input definitions for search_facilities/booking_status/submit_offer/confirm_booking/cancel_booking, `ash_desk.network.json`, `links.json`, `bridge/action-bridge.html`, plus a self-contained `runtime/` JavaScript engine (kernel, runner, sandbox worker, turn control, execution stream, MCP/LLM connectors, generated `graph/sly_data/validation.gen.mjs`).
+
+The static layer is declared deployment-mode `static` with `self_contained_runtime: true` in the manifest, so it can be served directly without the Phoenix app hosting it.

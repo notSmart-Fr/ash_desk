@@ -1,0 +1,1 @@
+Front-end asset bundle for ash_desk: Tailwind+DaisyUI styles and the Phoenix Socket/LiveView bootstrap JS that connects client-side to live views.

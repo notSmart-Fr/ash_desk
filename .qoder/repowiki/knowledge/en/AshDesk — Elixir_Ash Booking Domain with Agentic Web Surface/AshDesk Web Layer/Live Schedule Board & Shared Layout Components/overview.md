@@ -1,0 +1,1 @@
+Phoenix LiveView for a real-time facility booking schedule board, plus shared layout templates and UI component primitives used across the web layer.

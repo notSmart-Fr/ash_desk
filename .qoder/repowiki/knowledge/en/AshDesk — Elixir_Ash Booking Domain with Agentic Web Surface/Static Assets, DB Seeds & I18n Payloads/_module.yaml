@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: static_priv
+title: Static Assets, DB Seeds & I18n Payloads
+scope:
+    - ash_desk/priv/
+source_files: []
+depends_on: []
+related_to: []
+kk_module_id: 6c14953f-c123-477f-b22a-55118b1d1248
+kk_ordinal: 4
+kk_cards:
+    architecture_design:
+        id: 0410f904-a93c-415e-a44f-e9e26017b141
+        title: Static Assets, DB Seeds & I18n Payloads
+    coding_conventions:
+        id: c7efb723-eb99-43ab-bb71-e8e48e29ad34
+        title: Static Assets, DB Seeds & I18n Payloads
+    overview:
+        id: 7e76e462-8bd1-42c0-b330-97a199162941
+        title: Static Assets, DB Seeds & I18n Payloads
+    tech_stack:
+        id: 036da655-e4d8-4844-bf09-29da96dbdea8
+        title: Static Assets, DB Seeds & I18n Payloads
+    unique_setup_and_commands:
+        id: c4a549f5-28b5-4f39-b331-86d81fe35c8d
+        title: Static Assets, DB Seeds & I18n Payloads

@@ -1,0 +1,4 @@
+- Controllers start with `use AshDeskWeb, :controller` and declare shared read fields in an `@public_fields` module attribute that is passed to `Ash.Query.select` with `actor: nil` to enforce anonymous/public access.
+- Public attributes are serialized into response payloads field-by-field rather than via struct serialization, with `Decimal` values converted to strings through `format_amount`/`format_ratio` helpers.
+- Markdown and text bodies are assembled with iodata lists joined via `Enum.join`/`IO.iodata_to_binary` and content type is set explicitly through `put_resp_content_type` before `send_resp`.
+- HTML page renderers follow the `*_html.ex` module pattern using `use AshDeskWeb, :html` plus `embed_templates "*_html/*"` to autoload `.heex` files colocated next to the controller.

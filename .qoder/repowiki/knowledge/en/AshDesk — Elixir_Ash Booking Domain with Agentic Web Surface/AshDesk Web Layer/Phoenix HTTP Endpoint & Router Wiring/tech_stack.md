@@ -1,0 +1,1 @@
+Phoenix.Endpoint/Plug pipeline, Phoenix.LiveView.Socketchannel, `OpenApiSpex.Plug.SwaggerUI` for generated docs, `Tidewave` MCP server and `AshAi.Mcp.Dev` dev tooling, `Plug.Swoosh.MailboxPreview` in dev.

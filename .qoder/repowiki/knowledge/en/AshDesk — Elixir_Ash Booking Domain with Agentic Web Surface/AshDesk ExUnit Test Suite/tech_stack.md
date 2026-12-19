@@ -1,0 +1,1 @@
+Elixir + ExUnit + Ecto + Phoenix.ConnTest; relies on PostgreSQL via `Ecto.Adapters.SQL.Sandbox` (manual mode in `test_helper.exs`).

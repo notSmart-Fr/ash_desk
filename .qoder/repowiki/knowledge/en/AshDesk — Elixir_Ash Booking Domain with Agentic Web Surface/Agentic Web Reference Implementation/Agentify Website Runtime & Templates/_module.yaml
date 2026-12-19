@@ -1,0 +1,30 @@
+schema_version: 1
+module_path: agentic_web_reference/skills_agentify_website
+title: Agentify Website Runtime & Templates
+scope:
+    - ash_desk/_reference/agentic-web/skills/agentify-website/
+source_files: []
+depends_on: []
+related_to:
+    - path: agentic_web_reference/tests
+      reason: The reference MJS test suite directly tests the agentify-website runtime and skill templates by instantiating them against fixture/example websites.
+    - path: agentic_web_reference/examples
+      reason: Agentify website runtime/templates are applied to example sites to turn them into LLM-driven agents per quickstart docs.
+kk_module_id: 2d8891ff-82b9-4e5e-b4fd-88d0c63b6f8e
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: 31b5f7a3-c396-4a7f-90d9-6b15c7f4b8c1
+        title: Agentify Website Runtime & Templates
+    coding_conventions:
+        id: 74b4b102-49cf-47ea-8d5c-c2682568b645
+        title: Agentify Website Runtime & Templates
+    overview:
+        id: e8ef8a5e-a0cf-4917-bd1f-8359a0f8e8cf
+        title: Agentify Website Runtime & Templates
+    tech_stack:
+        id: 2044ffac-a547-4411-8d19-ac8866f2708e
+        title: Agentify Website Runtime & Templates
+    unique_setup_and_commands:
+        id: 290a6f18-d248-45a5-b6d2-e5feadc70f8f
+        title: Agentify Website Runtime & Templates

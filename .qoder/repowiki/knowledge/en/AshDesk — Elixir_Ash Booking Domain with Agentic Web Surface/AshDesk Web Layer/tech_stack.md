@@ -1,0 +1,1 @@
+Phoenix + HEEx templates + Phoenix LiveView + Ash JSON:API router; CORS handled via a dedicated plug for agentic clients.

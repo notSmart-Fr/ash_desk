@@ -1,0 +1,106 @@
+=== DOMAIN RESOURCES ===
+AshDesk.BookingDomain.Facility
+  public_actions: [:read, :read_floor, :create, :update, :destroy]
+  public_attributes: [:id, :name, :category, :listed_hourly_rate, :capacity, :required_tier, :cancellation_policy, :cancellation_premium]
+  attributes(all): [:id, :name, :category, :listed_hourly_rate, :capacity, :required_tier, :cancellation_policy, :cancellation_premium, :min_acceptable_rate, :inserted_at, :updated_at]
+AshDesk.BookingDomain.Booking
+  public_actions: [:read, :booking_status, :create, :confirm, :cancel, :expire, :destroy]
+  public_attributes: [:id, :start_time, :end_time, :hours, :agreed_hourly_rate, :total_price, :cancellation_policy, :expires_at, :status, :facility_id]
+  attributes(all): [:id, :start_time, :end_time, :hours, :agreed_hourly_rate, :total_price, :cancellation_policy, :caller_fingerprint, :expires_at, :inserted_at, :updated_at, :status, :facility_id]
+AshDesk.BookingDomain.NegotiationOffer
+  public_actions: [:read, :create, :update, :submit_offer]
+  public_attributes: [:id, :start_time, :hours, :max_budget, :caller_fingerprint, :counts_as_probe, :include_flexible_cancellation, :outcome, :agreed_hourly_rate, :booking_id, :facility_id]
+  attributes(all): [:id, :start_time, :hours, :max_budget, :caller_fingerprint, :counts_as_probe, :include_flexible_cancellation, :outcome, :agreed_hourly_rate, :booking_id, :inserted_at, :updated_at, :facility_id]
+
+=== PUBLIC ACTION DETAILS ===
+AshDesk.BookingDomain.Facility#read type=:read desc=nil
+   accepts/other: %{timeout: nil, filters: [], preparations: [], get_by: [], get?: false, modify_query: nil, skip_global_validations?: false}
+AshDesk.BookingDomain.Facility#read_floor type=:read desc="Admin-only read that exposes the hidden minimum acceptable rate."
+   accepts/other: %{timeout: nil, filters: [], preparations: [%Ash.Resource.Preparation{preparation: {Ash.Resource.Preparation.Build, [options: [select: [:id, :min_acceptable_rate]]]}, only_when_valid?: false, where: [], on: [:read], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/facility.ex", location: 41], properties_anno: %{}}}], get_by: [], get?: false, modify_query: nil, skip_global_validations?: false}
+AshDesk.BookingDomain.Facility#create type=:create desc=nil
+   accepts/other: %{error_handler: nil, accept: [:name, :category, :listed_hourly_rate, :capacity, :required_tier, :cancellation_policy, :cancellation_premium, :min_acceptable_rate], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], allow_post_action_authorization?: false, delay_global_validations?: false, emits: [], require_attributes: [], return_skipped_upsert?: false, upsert?: false, upsert_condition: nil, upsert_fields: nil, upsert_identity: nil}
+AshDesk.BookingDomain.Facility#update type=:update desc=nil
+   accepts/other: %{error_handler: nil, atomics: [], accept: [:name, :category, :listed_hourly_rate, :capacity, :required_tier, :cancellation_policy, :cancellation_premium, :min_acceptable_rate], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, manual?: false, minimum_bulk_strategy: nil}
+AshDesk.BookingDomain.Facility#destroy type=:destroy desc=nil
+   accepts/other: %{error_handler: nil, accept: [], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, minimum_bulk_strategy: nil, soft?: false}
+AshDesk.BookingDomain.Booking#read type=:read desc=nil
+   accepts/other: %{timeout: nil, filters: [], preparations: [], get_by: [], get?: false, modify_query: nil, skip_global_validations?: false}
+AshDesk.BookingDomain.Booking#booking_status type=:read desc="Public status lookup for a booking: id, status and expires_at."
+   accepts/other: %{timeout: nil, filters: [], preparations: [%Ash.Resource.Preparation{preparation: {Ash.Resource.Preparation.Build, [options: [select: [:id, :status, :expires_at]]]}, only_when_valid?: false, where: [], on: [:read], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 117], properties_anno: %{}}}], get_by: [], get?: false, modify_query: nil, skip_global_validations?: false}
+AshDesk.BookingDomain.Booking#create type=:create desc=nil
+   accepts/other: %{error_handler: nil, accept: [:facility_id, :start_time, :end_time, :hours, :agreed_hourly_rate, :total_price, :cancellation_policy, :caller_fingerprint, :expires_at], reject: [], changes: [%Ash.Resource.Validation{validation: {Ash.Resource.Validation.Compare, [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :start_time]}, error_expr: nil, module: Ash.Resource.Validation.Compare, opts: [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :start_time], only_when_valid?: false, description: nil, message: "must be in the future", before_action?: false, always_atomic?: false, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [end_location: {138, 9}, file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 135], properties_anno: %{message: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 138]}}}, %Ash.Resource.Validation{validation: {Ash.Resource.Validation.Compare, [less_than_or_equal_to: &AshDesk.BookingDomain.TimeWindow.latest_start/0, attribute: :start_time]}, error_expr: nil, module: Ash.Resource.Validation.Compare, opts: [less_than_or_equal_to: &AshDesk.BookingDomain.TimeWindow.latest_start/0, attribute: :start_time], only_when_valid?: false, description: nil, message: "must be within the next 365 days", before_action?: false, always_atomic?: false, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [end_location: {144, 9}, file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 141], properties_anno: %{message: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 144]}}}, %Ash.Resource.Validation{validation: {Ash.Resource.Validation.Function, [fun: &AshDesk.BookingDomain.Booking.validation_0_generated_AAF124CA95BD2F4A07B6D529A82E44D2/2]}, error_expr: nil, module: Ash.Resource.Validation.Function, opts: [fun: &AshDesk.BookingDomain.Booking.validation_0_generated_AAF124CA95BD2F4A07B6D529A82E44D2/2], only_when_valid?: false, description: nil, message: nil, before_action?: false, always_atomic?: false, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 147], properties_anno: %{}}}, %Ash.Resource.Change{change: {Ash.Resource.Change.AfterAction, [callback: &AshDesk.BookingDomain.Booking.change_after_action_0_generated_02B6190ADDA7ED0E7E27586CE18810C3/3, prepend?: false]}, on: nil, only_when_valid?: false, description: nil, always_atomic?: false, where: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 160], properties_anno: %{}}}], action_select: nil, skip_global_validations?: false, allow_nil_input: [], allow_post_action_authorization?: false, delay_global_validations?: false, emits: [], require_attributes: [], return_skipped_upsert?: false, upsert?: false, upsert_condition: nil, upsert_fields: nil, upsert_identity: nil}
+AshDesk.BookingDomain.Booking#confirm type=:update desc="Confirm a pending booking whose offer has not expired."
+   accepts/other: %{error_handler: nil, atomics: [], accept: [], reject: [], changes: [%Ash.Resource.Validation{validation: {Ash.Resource.Validation.Compare, [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :expires_at]}, error_expr: nil, module: Ash.Resource.Validation.Compare, opts: [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :expires_at], only_when_valid?: false, description: nil, message: "booking has expired", before_action?: false, always_atomic?: false, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [end_location: {175, 9}, file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 172], properties_anno: %{message: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 175]}}}, %Ash.Resource.Change{change: {AshStateMachine.BuiltinChanges.TransitionState, [target: :confirmed, recheck?: false]}, on: nil, only_when_valid?: false, description: nil, always_atomic?: false, where: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 178], properties_anno: %{}}}], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, manual?: false, minimum_bulk_strategy: nil}
+AshDesk.BookingDomain.Booking#cancel type=:update desc="Cancel a pending or confirmed booking."
+   accepts/other: %{error_handler: nil, atomics: [], accept: [], reject: [], changes: [%Ash.Resource.Change{change: {AshStateMachine.BuiltinChanges.TransitionState, [target: :cancelled, recheck?: false]}, on: nil, only_when_valid?: false, description: nil, always_atomic?: false, where: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 183], properties_anno: %{}}}], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, manual?: false, minimum_bulk_strategy: nil}
+AshDesk.BookingDomain.Booking#expire type=:update desc="Expire a pending booking whose expires_at has passed."
+   accepts/other: %{error_handler: nil, atomics: [], accept: [], reject: [], changes: [%Ash.Resource.Change{change: {AshStateMachine.BuiltinChanges.TransitionState, [target: :expired, recheck?: false]}, on: nil, only_when_valid?: false, description: nil, always_atomic?: false, where: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/booking.ex", location: 188], properties_anno: %{}}}], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, manual?: false, minimum_bulk_strategy: nil}
+AshDesk.BookingDomain.Booking#destroy type=:destroy desc=nil
+   accepts/other: %{error_handler: nil, accept: [], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, minimum_bulk_strategy: nil, soft?: false}
+AshDesk.BookingDomain.NegotiationOffer#read type=:read desc=nil
+   accepts/other: %{timeout: nil, filters: [], preparations: [], get_by: [], get?: false, modify_query: nil, skip_global_validations?: false}
+AshDesk.BookingDomain.NegotiationOffer#create type=:create desc=nil
+   accepts/other: %{error_handler: nil, accept: [:facility_id, :start_time, :hours, :max_budget, :caller_fingerprint, :include_flexible_cancellation, :outcome, :agreed_hourly_rate, :booking_id, :counts_as_probe], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], allow_post_action_authorization?: false, delay_global_validations?: false, emits: [], require_attributes: [], return_skipped_upsert?: false, upsert?: false, upsert_condition: nil, upsert_fields: nil, upsert_identity: nil}
+AshDesk.BookingDomain.NegotiationOffer#update type=:update desc=nil
+   accepts/other: %{error_handler: nil, atomics: [], accept: [:outcome, :agreed_hourly_rate, :booking_id, :counts_as_probe], reject: [], changes: [], action_select: nil, skip_global_validations?: false, allow_nil_input: [], delay_global_validations?: false, emits: [], require_attributes: [], atomic_upgrade_with: nil, manual?: false, minimum_bulk_strategy: nil}
+AshDesk.BookingDomain.NegotiationOffer#submit_offer type=:action desc="Deterministically evaluate a negotiation offer against a facility's pricing rules."
+   arg facility_id type=Ash.Type.UUID allow_nil?=false default=nil constraints=[]
+   arg start_time type=Ash.Type.UtcDatetimeUsec allow_nil?=false default=nil constraints=[precision: :microsecond, cast_dates_as: :start_of_day, timezone: :utc]
+   arg hours type=Ash.Type.Integer allow_nil?=false default=nil constraints=[min: 1, max: 720]
+   arg max_budget type=Ash.Type.Decimal allow_nil?=false default=nil constraints=[precision: :arbitrary, scale: :arbitrary, min: Decimal.new("0")]
+   arg caller_fingerprint type=Ash.Type.String allow_nil?=false default=nil constraints=[trim?: true, allow_empty?: false, min_length: 1, max_length: 255]
+   arg include_flexible_cancellation type=Ash.Type.Boolean allow_nil?=false default=false constraints=[]
+   accepts/other: %{error_handler: nil, run: {Ash.Resource.Action.ImplementationFunction, [fun: &AshDesk.BookingDomain.NegotiationOffer.run_0_generated_93AC52416B1157E2285C59763327BF7D/2]}, constraints: [preserve_nil_values?: false], returns: Ash.Type.Map, preparations: [%Ash.Resource.Validation{validation: {Ash.Resource.Validation.Compare, [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :start_time]}, error_expr: nil, module: Ash.Resource.Validation.Compare, opts: [greater_than: &AshDesk.BookingDomain.TimeWindow.now/0, attribute: :start_time], only_when_valid?: false, description: nil, message: "must be in the future", before_action?: false, always_atomic?: nil, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [end_location: {192, 9}, file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/negotiation_offer.ex", location: 189], properties_anno: %{message: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/negotiation_offer.ex", location: 192]}}}, %Ash.Resource.Validation{validation: {Ash.Resource.Validation.Compare, [less_than_or_equal_to: &AshDesk.BookingDomain.TimeWindow.latest_start/0, attribute: :start_time]}, error_expr: nil, module: Ash.Resource.Validation.Compare, opts: [less_than_or_equal_to: &AshDesk.BookingDomain.TimeWindow.latest_start/0, attribute: :start_time], only_when_valid?: false, description: nil, message: "must be within the next 365 days", before_action?: false, always_atomic?: nil, where: [], on: [], __spark_metadata__: %Spark.Dsl.Entity.Meta{anno: [end_location: {198, 9}, file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/negotiation_offer.ex", location: 195], properties_anno: %{message: [file: "d:/OpenAgenticWeb/ash_desk/lib/ash_desk/booking_domain/negotiation_offer.ex", location: 198]}}}], allow_nil?: false, skip_global_validations?: false, emits: []}
+
+=== JSON:API ROUTES ===
+AshDesk.BookingDomain.Booking action=booking_status type=:get method=:get route="/bookings/:id/status"
+AshDesk.BookingDomain.Booking action=confirm type=:patch method=:patch route="/bookings/:id/confirm"
+AshDesk.BookingDomain.Booking action=cancel type=:patch method=:patch route="/bookings/:id/cancel"
+AshDesk.BookingDomain.NegotiationOffer action=submit_offer type=:route method=:post route="/negotiations"
+
+=== GENERATED MANIFEST SUMMARY ===
+agentTools: ["search_facilities", "booking_status", "submit_offer", "confirm_booking", "cancel_booking"]
+toolMetadata booking_status: %{"effect" => "read", "irreversible" => false, "method" => "GET", "path" => "/api/bookings/:id/status"}
+toolMetadata cancel_booking: %{"effect" => "irreversible", "irreversible" => true, "method" => "PATCH", "path" => "/api/bookings/:id/cancel"}
+toolMetadata confirm_booking: %{"effect" => "irreversible", "irreversible" => true, "method" => "PATCH", "path" => "/api/bookings/:id/confirm"}
+toolMetadata search_facilities: %{"effect" => "read", "irreversible" => false, "method" => "GET", "path" => "/api/facilities"}
+toolMetadata submit_offer: %{"effect" => "irreversible", "irreversible" => true, "method" => "POST", "path" => "/api/negotiations"}
+inputSchema booking_status: props=["booking_id"] required=["booking_id"] addl=false
+   booking_id: %{"maxLength" => 64, "minLength" => 1, "type" => "string"}
+inputSchema cancel_booking: props=["booking_id"] required=["booking_id"] addl=false
+   booking_id: %{"maxLength" => 64, "minLength" => 1, "type" => "string"}
+inputSchema confirm_booking: props=["booking_id"] required=["booking_id"] addl=false
+   booking_id: %{"maxLength" => 64, "minLength" => 1, "type" => "string"}
+inputSchema search_facilities: props=["q"] required=nil addl=false
+   q: %{"maxLength" => 200, "type" => "string"}
+inputSchema submit_offer: props=["facility_id", "hours", "include_flexible_cancellation", "max_budget", "start_time"] required=["facility_id", "start_time", "hours", "max_budget"] addl=false
+   facility_id: %{"maxLength" => 64, "minLength" => 1, "type" => "string"}
+   hours: %{"maximum" => 720, "minimum" => 1, "type" => "integer"}
+   include_flexible_cancellation: %{"default" => false, "type" => "boolean"}
+   max_budget: %{"minimum" => 0, "type" => "number"}
+   start_time: %{"maxLength" => 64, "minLength" => 10, "type" => "string"}
+
+=== CHECK FORBIDDEN IDENTIFIERS IN INTROSPECTED PUBLIC SURFACE ===
+AshDesk.BookingDomain.Facility#read args=[]
+AshDesk.BookingDomain.Facility#read_floor args=[]
+AshDesk.BookingDomain.Facility#create args=[]
+AshDesk.BookingDomain.Facility#update args=[]
+AshDesk.BookingDomain.Facility#destroy args=[]
+AshDesk.BookingDomain.Booking#read args=[]
+AshDesk.BookingDomain.Booking#booking_status args=[]
+AshDesk.BookingDomain.Booking#create args=[]
+AshDesk.BookingDomain.Booking#confirm args=[]
+AshDesk.BookingDomain.Booking#cancel args=[]
+AshDesk.BookingDomain.Booking#expire args=[]
+AshDesk.BookingDomain.Booking#destroy args=[]
+AshDesk.BookingDomain.NegotiationOffer#read args=[]
+AshDesk.BookingDomain.NegotiationOffer#create args=[]
+AshDesk.BookingDomain.NegotiationOffer#update args=[]
+AshDesk.BookingDomain.NegotiationOffer#submit_offer args=[:facility_id, :start_time, :hours, :max_budget, :caller_fingerprint, :include_flexible_cancellation]
+    warning: unused alias BookingDomain
+    │
+  1 │ alias AshDesk.BookingDomain
+    │ ~
+    │
+    └─ c:/Users/yasir/AppData/Local/Temp/w3_introspect.exs:1:1
+

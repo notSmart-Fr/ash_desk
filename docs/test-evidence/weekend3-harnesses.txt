@@ -1,0 +1,31 @@
+=== build_network --check ===
+Network: ash_desk
+Front agent: ash_desk_assistant
+Agents: 4
+Toolbox agents for website actions: 5, 0 of them added by this build for names agents list
+  - ash_desk_assistant: 3749 instruction chars (+1612 CRUSE context added by the runtime); tools: [facility_specialist, booking_specialist, arbiter_specialist]
+  - facility_specialist: 2106 instruction chars (+1678 CRUSE context added by the runtime); tools: [website_search_facilities]
+  - booking_specialist: 2140 instruction chars (+1678 CRUSE context added by the runtime); tools: [website_booking_status, website_confirm_booking, website_cancel_booking]
+  - arbiter_specialist: 2745 instruction chars (+1678 CRUSE context added by the runtime); tools: [website_submit_offer, website_booking_status, website_search_facilities]
+  - website_search_facilities: toolbox agent for the website action search_facilities (written in the HOCON)
+  - website_booking_status: toolbox agent for the website action booking_status (written in the HOCON)
+  - website_submit_offer: toolbox agent for the website action submit_offer (written in the HOCON)
+  - website_confirm_booking: toolbox agent for the website action confirm_booking (written in the HOCON)
+  - website_cancel_booking: toolbox agent for the website action cancel_booking (written in the HOCON)
+Website tools: each agent gets only the toolbox agents in its tools. On this site's page, it gets those the page registers as local-only. Called from another site, it gets none, because no bridge shares actions.
+Added to every agent by the runtime: render_cruse
+Bridge: bridge/action-bridge.html (shares no actions)
+OK: these files are up to date:
+  - priv\static\ash_desk.network.json
+  - priv\static\agent-mcp.json
+  - priv\static\.well-known\nsdeploy.json
+  - priv\static\.well-known\nsdeploy-agent.json
+  - priv\static\bridge\action-bridge.html
+  - priv\static\bridge\agent-manifest.json
+BUILD_NETWORK_CHECK_EXIT=0
+=== actions harness ===
+HARNESS_OK 101 checks
+ACTIONS_HARNESS_EXIT=0
+=== universal bridge harness ===
+UNIVERSAL_BRIDGE_OK 83 checks
+BRIDGE_HARNESS_EXIT=0

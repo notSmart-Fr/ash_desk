@@ -1,0 +1,5 @@
+- Each demo ships a parallel pair of folders: a plain `theme_name/` site and a `theme_name_agentified/` site that overlays the Cruse agent runtime on top of the same base.
+- Agent configuration is kept declarative: `*.hoCON` defines the policy graph, `agent-manifest.json` declares registered actions/tools, and `.well-known/nsdeploy.json` advertises the agent's address — never hard-coded in JS.
+- Bridge dialog windows live in `bridge/` with a dedicated window script plus `bridge-actions.js`, isolating user interactions from the main thread and exposing them as discoverable actions.
+- The full Cruse runtime is vendored under each theme's `runtime/` directory (with `generated/*.gen.mjs`), so every demo folder is self-contained and does not reach out to a parent package at load time.
+- Tests use a shared stub suite (`stubs_*`) and a scripted model (`scripted_model.mjs`) executed via Node, rather than a browser-based testing framework.

@@ -1,0 +1,1 @@
+Production requires `DATABASE_URL` and `SECRET_KEY_BASE` environment variables (both raise descriptive errors if missing); `PHX_SERVER=true` must be set when running `mix release` to enable the server endpoint, and `ECTO_IPV6=1` can select IPv6 sockets.

@@ -1,0 +1,1 @@
+ExUnit-based test suite for AshDesk's Ecto domain policies, booking lifecycle rules, and Phoenix controllers/LiveView endpoints.

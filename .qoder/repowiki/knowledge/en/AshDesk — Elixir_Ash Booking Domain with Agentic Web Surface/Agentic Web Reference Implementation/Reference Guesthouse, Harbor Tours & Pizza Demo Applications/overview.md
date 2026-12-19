@@ -1,0 +1,1 @@
+Standalone browser-based reference demos (Guesthouse B&B, Harbor Tours, Marrow Point Pizza) showing both plain-HTML sites and their Cruse-agentified variants powered by the in-repo runtime.

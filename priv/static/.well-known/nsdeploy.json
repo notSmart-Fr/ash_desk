@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ash_desk",
+      "front_man": "ash_desk_assistant",
+      "aliases": [
+        "ash_desk",
+        "ash_desk_assistant"
+      ],
+      "url": "ash_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

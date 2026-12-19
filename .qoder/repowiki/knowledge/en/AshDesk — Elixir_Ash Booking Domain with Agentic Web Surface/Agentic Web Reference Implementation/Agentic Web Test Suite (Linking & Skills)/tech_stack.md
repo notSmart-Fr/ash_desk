@@ -1,0 +1,1 @@
+Node.js ES modules (`.mjs`) as both runner and test format; headless Chromium driven via Chrome DevTools Protocol (`cdp_client.mjs`); HOCON config fixtures; OpenRouter and Otari HTTP provider mocks.

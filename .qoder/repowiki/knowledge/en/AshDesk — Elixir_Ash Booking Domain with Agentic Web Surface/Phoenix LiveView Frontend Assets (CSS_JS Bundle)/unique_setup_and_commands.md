@@ -1,0 +1,1 @@
+`tsconfig.json` documents an alternative approach — moving `phoenix`, `phoenix_html`, and `phoenix_live_view` into `package.json` dependencies under `assets/` when a real `node_modules` setup is used instead of the default esbuild + deps lookup.

@@ -1,0 +1,1 @@
+Plain client-side HTML/CSS/JS with no bundler; the agentified variants depend on the in-repo Cruse engine (`runtime/`) compiled from `.hocon` policy graphs, OpenRouter/Otari model providers, and an MCP bridge. Each theme uses Fredoka + Nunito fonts.

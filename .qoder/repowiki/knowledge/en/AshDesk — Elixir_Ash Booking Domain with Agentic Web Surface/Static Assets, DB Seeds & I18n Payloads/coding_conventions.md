@@ -1,0 +1,4 @@
+- Migration files use timestamp-prefixed filenames under `repo/migrations/` and extend domain schemas through separate named steps (e.g. `_add_booking_domain`, `_add_counts_as_probe`).
+- Seed scripts are idempotent: look up records by a stable field (name) before calling `Ash.create`, and report whether the row was created or already present.
+- Static bundles declare their runtime contract declaratively in `agent-manifest.json` (networks, peer_policy, deployment mode, actions/toolMetadata/inputSchemas) rather than deriving them at runtime.
+- Action tool metadata pairs each agent tool name with its HTTP method/path plus an `effect` flag of `read` or `irreversible`.

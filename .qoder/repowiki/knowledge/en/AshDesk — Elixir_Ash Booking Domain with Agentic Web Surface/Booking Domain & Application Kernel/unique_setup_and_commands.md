@@ -1,0 +1,1 @@
+Requires Postgres ≥16 and the `btree_gist` extension (installed automatically by the `ash_functions` repo extension); runs under an OTP app `:ash_desk` with environment keys `Application.fetch_env!(:ash_desk, :ash_domains)` and `Application.fetch_env!(:ash_desk, Oban)` passed to `AshOban.config/2` in the supervisor.

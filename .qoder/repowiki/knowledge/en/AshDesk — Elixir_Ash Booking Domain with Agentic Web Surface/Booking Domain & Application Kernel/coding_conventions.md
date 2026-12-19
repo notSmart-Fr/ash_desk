@@ -1,0 +1,6 @@
+- Ash resources declare persistence with `use Ash.Resource, domain: AshDesk.BookingDomain, data_layer: AshPostgres.DataLayer` and list `authorizers: [Ash.Policy.Authorizer]`.
+- Field-level authorization uses a two-layer pattern: `field_policies` with `private_fields :include`, an admin-only policy for each sensitive field, followed by a catch-all `authorize_if always()` for public fields.
+- Action-level authorization pairs `policy action(:X) do authorize_if ... end` blocks with `access_type :strict` where appropriate.
+- Timestamp-based future-slot validation is centralized through remote-captured functions `&AshDesk.BookingDomain.TimeWindow.now/0` and `&AshDesk.BookingDomain.TimeWindow.latest_start/0` inside `validate compare(...)`. A generic `now/0` helper returns `DateTime.utc_now()` so Ash can re-evaluate at runtime.
+- Externalizable side effects (expired-job enqueueing, email sending, background workers) go through named functions on dedicated helper modules (`TimeWindow`, `Mailers`, Oban workers) rather than being embedded inline, keeping domain resources declarative.
+- JsonApi resources opt in per-resource via `extensions: [AshJsonApi.Resource]` + `json_api do type "..."` block, then declare routes explicitly instead of relying on auto-generated paths.

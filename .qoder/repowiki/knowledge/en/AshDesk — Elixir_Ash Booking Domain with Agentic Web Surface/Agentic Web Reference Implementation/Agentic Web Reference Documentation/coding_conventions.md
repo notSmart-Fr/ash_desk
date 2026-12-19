@@ -1,0 +1,2 @@
+- Topic pages use descriptive lowercase-underscored filenames (e.g. `agentic_websites.md`, `quickstart.md`, `worldwide_agentic_web_mvp_spec.md`) rather than camelCase or kebab-case.
+- Per-subject documentation lives at the root of `docs/` while multi-file subject groupings are collected under a dedicated subfolder (e.g. `providers/`).

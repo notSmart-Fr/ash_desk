@@ -19,8 +19,11 @@ config :ash_desk, Oban,
   repo: AshDesk.Repo,
   cron: [crontab: []]
 
+# Static .json files are served as application/json. The vendor JSON:API type
+# keeps "json" as an accepted extension for Phoenix accepts and AshJsonApi
+# responses, which set application/vnd.api+json explicitly.
 config :mime,
-  extensions: %{"json" => "application/vnd.api+json"},
+  extensions: %{"json" => "application/json"},
   types: %{"application/vnd.api+json" => ["json"]}
 
 config :ash_json_api,

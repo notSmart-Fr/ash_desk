@@ -1,0 +1,5 @@
+- Runtime modules follow a flat single-responsibility layout where each peer file owns exactly one concern (e.g. one provider, one renderer, one status enum) and is imported as a named ES module.
+- Pluggable external services are expressed as small connector modules (`*-connect.js`, `llm.js`, `model.js`) that expose a uniform client interface rather than being inlined.
+- Sandboxed side effects are funneled through the bridge layer: actions invoke sandboxed code via `action-transport.js` / `action-bridge.js` and HTML bridge pages instead of calling the host DOM or storage directly.
+- Configuration contracts (network graph, SLY schema, validations) are authored once in human-readable declarative files (`network.hocon`) and emitted as compiled `*.gen.mjs` modules that the runtime imports without regeneration.
+- Errors are surfaced through dedicated typed error classes (`provider-error.js`, `provider-http-error.js`) rather than plain strings thrown inline.

@@ -1,0 +1,1 @@
+Ship-time resources for AshDesk: Ecto migrations and seeds, gettext English error strings, resource snapshots, and the bundled JS/HTML runtime plus agent manifest served as static assets.

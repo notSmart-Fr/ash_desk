@@ -1,0 +1,1 @@
+Tests are run via the default Mix task (`mix test`); the sandbox is configured in manual mode by `test_helper.exs`, so database interactions inside tests rely on Ecto's sandbox ownership started per-case by `DataCase.setup_sandbox/1`.

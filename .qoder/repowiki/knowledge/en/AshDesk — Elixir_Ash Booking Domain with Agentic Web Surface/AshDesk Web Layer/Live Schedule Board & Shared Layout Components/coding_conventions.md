@@ -1,0 +1,6 @@
+- LiveView state is refreshed by a dedicated private helper (`load_board/1`) whose return value is piped back into socket assigns after mutations or broadcasts.
+- Public actions are dispatched via `handle_event` atom names that map onto private typed helpers (e.g. `transition/4`) which centralise error handling and flash feedback.
+- Formatting and label helpers expose one clause per enum value followed by a `_status` / `_tier` / `_policy` wildcard default that stringifies and capitalises unknown atoms.
+- Tailwind class strings are produced by dedicated `*_class`/`*_badge_class` helpers returning full utility lists per variant rather than inlining classes inside templates.
+- The root layout wraps page content in an `<Layouts.app>` slot and always renders `{.flash_group flash={@flash}}` so flash messages appear at the same location across views.
+- All Ash reads and writes pass `actor: nil` through `Ash.read!/2` and `Ash.update/2`, indicating this board operates without a user actor.

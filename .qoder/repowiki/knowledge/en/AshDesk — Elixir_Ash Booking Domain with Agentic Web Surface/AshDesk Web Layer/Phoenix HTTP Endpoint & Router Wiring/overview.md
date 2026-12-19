@@ -1,0 +1,1 @@
+Phoenix application entry point wiring static files, LiveView sockets, API routers, browser sessions, CORS headers for agentic assets, and development-only routes.

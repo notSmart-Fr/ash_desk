@@ -1,0 +1,38 @@
+=== DATE ===
+2026-12-19T12:17:58Z
+=== HEAD ===
+54f463a1f91cbfe88ee52c16fc04a03d7a089fe6
+=== git status --short ===
+ D Architecture..md
+ M config/config.exs
+ M lib/ash_desk_web.ex
+ M lib/ash_desk_web/controllers/discovery_controller.ex
+ M lib/ash_desk_web/plugs/agentic_cors.ex
+ M priv/static/actions.js
+ M priv/static/agent-manifest.json
+ M priv/static/ash_desk.network.json
+?? Architecture.md
+?? docs/mime-static-json.md
+?? docs/test-evidence/weekend3-tree-integrity.txt
+?? docs/universal-bridge.md
+?? lib/ash_desk/agentic_web/
+?? lib/mix/
+?? priv/static/.well-known/
+?? priv/static/agent-mcp.json
+?? priv/static/ash_desk.hocon
+?? priv/static/universal-bridge.js
+?? test/ash_desk_web/agentic_generator_test.exs
+?? test/ash_desk_web/universal_bridge_test.exs
+?? test/support/universal_bridge_harness.mjs
+=== git diff --stat ===
+ config/config.exs                                  |  5 +-
+ lib/ash_desk_web.ex                                |  2 +-
+ .../controllers/discovery_controller.ex            |  3 +
+ lib/ash_desk_web/plugs/agentic_cors.ex             | 10 ++-
+ priv/static/actions.js                             | 99 ++++++++++++++--------
+ priv/static/agent-manifest.json                    | 98 +++++++++++++++++++++
+ priv/static/ash_desk.network.json                  | 14 +--
+ 7 files changed, 184 insertions(+), 47 deletions(-)
+=== diff HEAD -- test/ (empty expected) ===
+=== runtime diff -r ===
+RUNTIME_DIFF_EXIT=0

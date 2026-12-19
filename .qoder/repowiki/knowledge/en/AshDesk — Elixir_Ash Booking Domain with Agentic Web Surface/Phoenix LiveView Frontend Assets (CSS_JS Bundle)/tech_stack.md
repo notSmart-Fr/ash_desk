@@ -1,0 +1,1 @@
+Tailwind CSS v4 via esbuild-style `@import "tailwindcss"`, daisyUI theme plugins (light/dark OKLCH themes), Heroicons, Phoenix Socket + phoenix_live_view for LiveView, and phoenix_colocated for colocated hooks.

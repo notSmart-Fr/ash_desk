@@ -1,0 +1,25 @@
+schema_version: 1
+module_path: web_layer
+title: AshDesk Web Layer
+scope:
+    - ash_desk/lib/ash_desk_web/
+source_files: []
+depends_on: []
+related_to:
+    - path: booking_domain
+      reason: LiveView schedule_board_live.ex aliases BookingDomain.Facility and queries facilities/bookings.
+kk_module_id: 54c8b32a-3f47-4e30-b72a-8cdedb3421d8
+kk_ordinal: 1
+kk_cards:
+    architecture_design:
+        id: f2fbe75e-f1f1-49dc-a6a7-179db6013aa8
+        title: AshDesk Web Layer
+    coding_conventions:
+        id: a3077c5a-b343-4ef2-8d39-cb77c3f24e29
+        title: AshDesk Web Layer
+    overview:
+        id: 2426d5c7-edf4-4001-acec-4baba1c5482b
+        title: AshDesk Web Layer
+    tech_stack:
+        id: ccc5b85e-89fb-4ffe-936a-84a107fa007e
+        title: AshDesk Web Layer

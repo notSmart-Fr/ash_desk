@@ -1,0 +1,2 @@
+Compiling 28 files (.ex)
+Generated ash_desk app

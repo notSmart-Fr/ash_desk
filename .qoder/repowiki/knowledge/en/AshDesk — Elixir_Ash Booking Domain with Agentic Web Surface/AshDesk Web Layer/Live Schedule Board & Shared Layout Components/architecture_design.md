@@ -1,0 +1,7 @@
+Two cooperating sub-packages under `ash_desk_web`:
+
+- `live/schedule_board_live.ex` — a single LiveView (`ScheduleBoardLive`) mounted via `AshDeskWeb, :live_view`. It subscribes to the PubSub topic `bookings:changes` (only when `connected?/1` is true) and rebuilds the board on every `booking_changed` broadcast. State transitions (`confirm` / `cancel`) are routed through a private `transition/4` helper that issues an Ash update and flashes success or failure; `load_board/1` computes facilities, filtered bookings for today, per-facility grouping, and stats aggregates, all read with `actor: nil`. The HEEx template lives alongside it as `schedule_board_live.html.heex`.
+- `components/layouts.ex` — defines the root `<Layouts.app>` slot wrapper and helpers `flash_group` / `theme_toggle`, embedding `layouts/root.html.heex` via `embed_templates "layouts/*"`; serves as the shell into which LiveViews render.
+- `components/core_components.ex` — re-exported Phoenix components (`flash`, `button`, `input`, …) built on `Phoenix.Component`, styled with Tailwind + daisyUI and Heroicons, consumed by both layouts and the LiveView.
+
+Dependency direction: `ScheduleBoardLive` → `CoreComponents` (via `AshDeskWeb, :html`), `Layouts` depends on `CoreComponents`, and neither LiveView nor layout module touches domain code beyond reading entities through `Ash.Query` / `Ash.get`/`update` against `AshDesk.BookingDomain.Booking` and `Facility`.

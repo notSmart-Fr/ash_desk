@@ -1,0 +1,36 @@
+Getting extensions in current project...
+Running setup for AshPostgres.DataLayer...
+Running ExUnit with seed: 221766, max_cases: 1
+
+
+AshDesk.NegotiationOfferTest [test/ash_desk/negotiation_offer_test.exs]
+  * test invalid input rejects invalid arguments without recording meaningful state [L#593]  * test invalid input rejects invalid arguments without recording meaningful state (573.6ms) [L#593]
+  * test error classification helpers booking_conflict_error?/1 only matches exclusion-constraint errors [L#869]  * test error classification helpers booking_conflict_error?/1 only matches exclusion-constraint errors (223.7ms) [L#869]
+  * test probe budget identical-parameter repeats still return the duplicate-attempt error after the budget is spent [L#376]  * test probe budget identical-parameter repeats still return the duplicate-attempt error after the budget is spent (2039.7ms) [L#376]
+  * test start_time validation rejects a start_time in the past with a clean error and records nothing [L#558]  * test start_time validation rejects a start_time in the past with a clean error and records nothing (434.5ms) [L#558]
+  * test probe budget keeps the probe budget scoped per caller and per facility [L#396]  * test probe budget keeps the probe budget scoped per caller and per facility (5141.1ms) [L#396]
+  * test rejections returns a clean generic conflict error when another caller already booked the slot [L#278]  * test rejections returns a clean generic conflict error when another caller already booked the slot (2487.2ms) [L#278]
+  * test invalid input normalizes caller_fingerprint case so differently-cased ids share identity and budget [L#670]  * test invalid input normalizes caller_fingerprint case so differently-cased ids share identity and budget (4062.8ms) [L#670]
+  * test probe budget refuses further probes for the same caller and facility once the budget is spent [L#321]  * test probe budget refuses further probes for the same caller and facility once the budget is spent (4824.3ms) [L#321]
+  * test rejections rejects a probing repeat from the same caller without creating extra attempts [L#246]  * test rejections rejects a probing repeat from the same caller without creating extra attempts (1157.0ms) [L#246]
+  * test rejections rejects below-floor budgets with a generic message that never leaks the floor [L#218]  * test rejections rejects below-floor budgets with a generic message that never leaks the floor (783.7ms) [L#218]
+  * test agreements falls back to non-refundable pricing when the facility does not offer flexible cancellation [L#197]  * test agreements falls back to non-refundable pricing when the facility does not offer flexible cancellation (1154.6ms) [L#197]
+  * test probe accounting for agreed offers probe accounting rows older than the rolling 24-hour window do not count [L#777]  * test probe accounting for agreed offers probe accounting rows older than the rolling 24-hour window do not count (4623.6ms) [L#777]
+  * test concurrent probe claims concurrent submissions cannot exceed the probe budget [L#825]  * test concurrent probe claims concurrent submissions cannot exceed the probe budget (3915.6ms) [L#825]
+  * test identity scoping allows other callers and other slot parameters after a rejection [L#531]  * test identity scoping allows other callers and other slot parameters after a rejection (5908.2ms) [L#531]
+  * test agreements applies the flexible cancellation premium to the public rate and effective floor [L#144]  * test agreements applies the flexible cancellation premium to the public rate and effective floor (6762.8ms) [L#144]
+  * test agreements agrees at the listed rate when the budget covers the published quote [L#53]  * test agreements agrees at the listed rate when the budget covers the published quote (2458.0ms) [L#53]
+  * test invalid input rejects an overlong caller_fingerprint with a clean validation error [L#652]  * test invalid input rejects an overlong caller_fingerprint with a clean validation error (501.6ms) [L#652]
+  * test probe accounting for agreed offers agreed-below-quote offers consume the probe budget [L#708]  * test probe accounting for agreed offers agreed-below-quote offers consume the probe budget (6093.7ms) [L#708]
+  * test agreements agrees at a budget-derived hourly rate between the hidden floor and the public quote [L#112]  * test agreements agrees at a budget-derived hourly rate between the hidden floor and the public quote (2086.1ms) [L#112]
+  * test start_time validation rejects a start_time more than 365 days in the future [L#572]  * test start_time validation rejects a start_time more than 365 days in the future (414.6ms) [L#572]
+  * test probe budget validation errors and invalid start times do not consume the probe budget [L#486]  * test probe budget validation errors and invalid start times do not consume the probe budget (2186.1ms) [L#486]
+  * test probe accounting for agreed offers agreed-at-or-above-quote offers are free and do not consume the probe budget [L#741]  * test probe accounting for agreed offers agreed-at-or-above-quote offers are free and do not consume the probe budget (8124.4ms) [L#741]
+  * test probe budget agreed offers do not consume the probe budget [L#430]  * test probe budget agreed offers do not consume the probe budget (9680.9ms) [L#430]
+  * test invalid input trims caller_fingerprint so identity and budget are scoped to the trimmed value [L#631]  * test invalid input trims caller_fingerprint so identity and budget are scoped to the trimmed value (928.5ms) [L#631]
+  * test start_time validation accepts a valid near-future slot [L#584]  * test start_time validation accepts a valid near-future slot (1036.5ms) [L#584]
+
+Finished in 78.3 seconds (0.00s async, 78.3s sync)
+
+Result: 25 passed
+RETEST_EXIT=0

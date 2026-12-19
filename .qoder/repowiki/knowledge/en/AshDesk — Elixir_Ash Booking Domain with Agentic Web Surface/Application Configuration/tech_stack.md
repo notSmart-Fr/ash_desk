@@ -1,0 +1,1 @@
+Phoenix with Ecto (`AshDesk.Repo`), Oban (Basic engine + Postgres notifier) for background jobs, Bandit as the Plug adapter, LiveView, Swoosh (Local mailer by default), Jason for JSON, and external tooling via esbuild 0.25.4 and Tailwind 4.3.3 asset watchers.

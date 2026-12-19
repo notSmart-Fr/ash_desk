@@ -1,0 +1,1 @@
+Phoenix-based web layer that exposes AshDesk's facilities API, discovery routes, and a real-time schedule board through controllers, LiveView, and shared components.

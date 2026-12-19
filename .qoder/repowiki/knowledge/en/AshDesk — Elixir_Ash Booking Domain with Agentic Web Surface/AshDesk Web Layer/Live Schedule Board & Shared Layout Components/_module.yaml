@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: web_layer/live_page_views
+title: Live Schedule Board & Shared Layout Components
+scope:
+    - ash_desk/lib/ash_desk_web/live/
+    - ash_desk/lib/ash_desk_web/components/
+source_files: []
+depends_on: []
+related_to:
+    - path: tests
+      reason: schedule_board_live_test.exs drives ScheduleBoardLive via Phoenix.LiveViewTest against live_page_views.
+kk_module_id: 5afd3bf3-bc06-47dc-baf1-7e152f7d2a5a
+kk_ordinal: 2
+kk_cards:
+    architecture_design:
+        id: 7e230d92-0e2e-4032-b0a8-341da29255d0
+        title: Live Schedule Board & Shared Layout Components
+    coding_conventions:
+        id: 53496b23-04bb-41f7-a942-1d1d81efac40
+        title: Live Schedule Board & Shared Layout Components
+    overview:
+        id: 237624f9-31c4-4d51-a414-66d0afd3d62c
+        title: Live Schedule Board & Shared Layout Components
+    tech_stack:
+        id: 15164111-d458-4876-a234-be97741f0885
+        title: Live Schedule Board & Shared Layout Components

@@ -1,0 +1,1 @@
+Acceptance report and raw evidence artifacts for the AshDesk Weekend 2 independent verification, documenting pre-fix failures and a retest PASS covering compile, tests, Node harness, live endpoints, and hygiene gates.

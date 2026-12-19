@@ -1,0 +1,1 @@
+Each `.test.mjs`/`.mjs` file is executed individually from Node (`node <file>.mjs`) rather than via a framework's runner; the chrome-backed linking check requires a working `chromium` executable available on PATH (bootstrapped by `chrome_launcher.mjs`).

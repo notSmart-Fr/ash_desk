@@ -1,0 +1,3 @@
+- LiveView classes receive custom Tailwind variants by registering `@custom-variant phx-*-loading (...)` so utility rules match the same selector pattern as LiveView's own output.
+- Client-side JavaScript bootstraps LiveView through a single `new LiveSocket` call at `/live` and merges colocated hooks from the `phoenix-colocated/ash_desk` path rather than importing hook files directly.
+- Development-only features gated on `process.env.NODE_ENV === "development"` inside the bootstrap script, using the Phoenix live-reloader reloader API to stream logs and open the editor.

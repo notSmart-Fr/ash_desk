@@ -1,0 +1,26 @@
+schema_version: 1
+module_path: web_layer/router_endpoint
+title: Phoenix HTTP Endpoint & Router Wiring
+scope:
+    - ash_desk/lib/ash_desk_web/endpoint.ex
+    - ash_desk/lib/ash_desk_web/router.ex
+    - ash_desk/lib/ash_desk_web/plugs/
+source_files: []
+depends_on: []
+related_to:
+    - path: static_priv
+      reason: endpoint.ex plugs Plug.Static against priv/static assets (app.js/app.css) compiled from assets source into static_priv.
+kk_module_id: 0bdd5a90-9423-4343-b33d-fa524d6d7c99
+kk_cards:
+    architecture_design:
+        id: c957a01c-af90-4b77-a2a0-51c58612ca94
+        title: Phoenix HTTP Endpoint & Router Wiring
+    coding_conventions:
+        id: c66ac086-2245-45cf-90fe-e558bdd497b1
+        title: Phoenix HTTP Endpoint & Router Wiring
+    overview:
+        id: 710f0c45-1886-43e8-b868-6ddbe7cfa32c
+        title: Phoenix HTTP Endpoint & Router Wiring
+    tech_stack:
+        id: 6eda24f9-7951-4044-9b38-34a76ba282a7
+        title: Phoenix HTTP Endpoint & Router Wiring
