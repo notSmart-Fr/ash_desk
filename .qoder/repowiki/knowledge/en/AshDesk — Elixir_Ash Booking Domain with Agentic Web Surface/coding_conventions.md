@@ -4,3 +4,4 @@
 - Dev-only tooling (`usage_rules`, `igniter`, `sourceror`, `tidewave`, `phoenix_live_reload`, `esbuild`/`tailwind` installers) is gated behind `only:`/`runtime:` dependency flags in `mix.exs` so prod builds stay minimal.
 - Deterministic output files are encoded through `AshDesk.AgenticWeb.OrderedJson.encode/1` (explicit key order, LF line endings) rather than the default `Jason.encode_to_string/2` to guarantee byte-identical `--check` comparisons.
 - LiveView templates wrap content in `<Layouts.app flash={@flash}>` and use the imported `<.input>` / `<.icon>` components instead of raw form markup or Heroicons modules directly.
+- Repo calls inside Ash resources are prohibited except by explicit opt-out: each call is annotated with `# credo:disable-for-next-line AshCredo.Check.Warning.RepoCallInResource`, mirroring the pattern used on the negotiation_offer raw claim path.
