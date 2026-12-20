@@ -2,9 +2,9 @@ schema_version: 1
 module_path: web_layer/router_endpoint
 title: Phoenix HTTP Endpoint & Router Wiring
 scope:
-    - ash_desk/lib/ash_desk_web/endpoint.ex
-    - ash_desk/lib/ash_desk_web/router.ex
-    - ash_desk/lib/ash_desk_web/plugs/
+    - lib/ash_desk_web/endpoint.ex
+    - lib/ash_desk_web/router.ex
+    - lib/ash_desk_web/plugs/
 source_files: []
 depends_on: []
 related_to:

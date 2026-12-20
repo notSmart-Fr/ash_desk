@@ -2,8 +2,8 @@ schema_version: 1
 module_path: web_layer/live_page_views
 title: Live Schedule Board & Shared Layout Components
 scope:
-    - ash_desk/lib/ash_desk_web/live/
-    - ash_desk/lib/ash_desk_web/components/
+    - lib/ash_desk_web/live/
+    - lib/ash_desk_web/components/
 source_files: []
 depends_on: []
 related_to:

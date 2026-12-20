@@ -2,7 +2,7 @@ schema_version: 1
 module_path: docs_test_report
 title: Weekend 2 Acceptance Test Report & Evidence
 scope:
-    - ash_desk/docs/
+    - docs/
 source_files: []
 depends_on: []
 related_to: []

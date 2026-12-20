@@ -2,7 +2,7 @@ schema_version: 1
 module_path: agentic_web_reference/tests
 title: Agentic Web Test Suite (Linking & Skills)
 scope:
-    - ash_desk/_reference/agentic-web/tests/
+    - _reference/agentic-web/tests/
 source_files: []
 depends_on: []
 related_to:

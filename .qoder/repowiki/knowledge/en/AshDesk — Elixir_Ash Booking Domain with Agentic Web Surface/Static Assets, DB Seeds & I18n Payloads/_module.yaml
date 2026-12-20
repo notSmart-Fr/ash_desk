@@ -2,7 +2,7 @@ schema_version: 1
 module_path: static_priv
 title: Static Assets, DB Seeds & I18n Payloads
 scope:
-    - ash_desk/priv/
+    - priv/
 source_files: []
 depends_on: []
 related_to: []

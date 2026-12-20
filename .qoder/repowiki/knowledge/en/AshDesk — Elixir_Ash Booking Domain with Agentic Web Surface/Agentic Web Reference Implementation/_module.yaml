@@ -2,7 +2,7 @@ schema_version: 1
 module_path: agentic_web_reference
 title: Agentic Web Reference Implementation
 scope:
-    - ash_desk/_reference/agentic-web/
+    - _reference/agentic-web/
 source_files: []
 depends_on: []
 related_to: []

@@ -64,6 +64,7 @@ defmodule AshDesk.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:ash_credo, "~> 0.20.0", only: [:dev, :test], runtime: false},
       {:req_llm, "~> 1.18"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:oban, "~> 2.0"},
@@ -133,7 +134,8 @@ defmodule AshDesk.MixProject do
         "esbuild ash_desk --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"],
+      lint: ["compile", "credo --only AshCredo"]
     ]
   end
 end

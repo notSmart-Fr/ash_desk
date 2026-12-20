@@ -410,8 +410,11 @@ defmodule AshDesk.BookingDomain.NegotiationOffer do
     try do
       result =
         Repo.transaction(fn ->
+          # Intentional advisory-lock / atomic-claim SQL for the probe budget.
+          # credo:disable-for-next-line AshCredo.Check.Warning.RepoCallInResource
           Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [lock_key])
 
+          # credo:disable-for-next-line AshCredo.Check.Warning.RepoCallInResource
           case Repo.query!(@claim_sql, params).rows do
             [[offer_id]] -> {:claimed, offer_id}
             [] -> :refused

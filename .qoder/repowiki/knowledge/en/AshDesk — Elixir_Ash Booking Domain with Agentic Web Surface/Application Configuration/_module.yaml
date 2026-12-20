@@ -2,7 +2,7 @@ schema_version: 1
 module_path: config
 title: Application Configuration
 scope:
-    - ash_desk/config/
+    - config/
 source_files: []
 depends_on: []
 related_to: []

@@ -2,10 +2,10 @@ schema_version: 1
 module_path: booking_domain
 title: Booking Domain & Application Kernel
 scope:
-    - ash_desk/lib/ash_desk/booking_domain/
-    - ash_desk/lib/ash_desk/application.ex
-    - ash_desk/lib/ash_desk/repo.ex
-    - ash_desk/lib/ash_desk/mailer.ex
+    - lib/ash_desk/booking_domain/
+    - lib/ash_desk/application.ex
+    - lib/ash_desk/repo.ex
+    - lib/ash_desk/mailer.ex
 source_files: []
 depends_on: []
 related_to: []

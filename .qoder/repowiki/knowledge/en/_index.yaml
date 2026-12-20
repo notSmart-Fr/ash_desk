@@ -1,15 +1,15 @@
 # 知识卡导出索引文件
 schema_version: 1
 locale: en
-commit: local
-branch: local
-exported_at: "2026-12-19T12:18:01Z"
+commit: 8e0618164d5f950f9366163afe590f8f32b56ee7
+branch: master
+exported_at: "2026-12-19T13:14:46Z"
 modules:
     agentic_web_reference:
         dir_name: Agentic Web Reference Implementation
         title: Agentic Web Reference Implementation
         scope:
-            - ash_desk/_reference/agentic-web/
+            - _reference/agentic-web/
         source_files: []
         children:
             - agentic_web_reference/docs
@@ -22,7 +22,7 @@ modules:
         dir_name: Agentic Web Reference Documentation
         title: Agentic Web Reference Documentation
         scope:
-            - ash_desk/_reference/agentic-web/docs/
+            - _reference/agentic-web/docs/
         source_files: []
         children: []
         depends_on: []
@@ -31,7 +31,7 @@ modules:
         dir_name: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
         title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
         scope:
-            - ash_desk/_reference/agentic-web/examples/
+            - _reference/agentic-web/examples/
         source_files: []
         children: []
         depends_on: []
@@ -40,7 +40,7 @@ modules:
         dir_name: Agentify Website Runtime & Templates
         title: Agentify Website Runtime & Templates
         scope:
-            - ash_desk/_reference/agentic-web/skills/agentify-website/
+            - _reference/agentic-web/skills/agentify-website/
         source_files: []
         children: []
         depends_on: []
@@ -53,7 +53,7 @@ modules:
         dir_name: Agentic Web Test Suite (Linking & Skills)
         title: Agentic Web Test Suite (Linking & Skills)
         scope:
-            - ash_desk/_reference/agentic-web/tests/
+            - _reference/agentic-web/tests/
         source_files: []
         children: []
         depends_on: []
@@ -64,7 +64,7 @@ modules:
         dir_name: Phoenix LiveView Frontend Assets (CSS_JS Bundle)
         title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
         scope:
-            - ash_desk/assets/
+            - assets/
         source_files: []
         children: []
         depends_on: []
@@ -75,10 +75,10 @@ modules:
         dir_name: Booking Domain & Application Kernel
         title: Booking Domain & Application Kernel
         scope:
-            - ash_desk/lib/ash_desk/booking_domain/
-            - ash_desk/lib/ash_desk/application.ex
-            - ash_desk/lib/ash_desk/repo.ex
-            - ash_desk/lib/ash_desk/mailer.ex
+            - lib/ash_desk/booking_domain/
+            - lib/ash_desk/application.ex
+            - lib/ash_desk/repo.ex
+            - lib/ash_desk/mailer.ex
         source_files: []
         children: []
         depends_on: []
@@ -87,7 +87,7 @@ modules:
         dir_name: Application Configuration
         title: Application Configuration
         scope:
-            - ash_desk/config/
+            - config/
         source_files: []
         children: []
         depends_on: []
@@ -96,7 +96,7 @@ modules:
         dir_name: Weekend 2 Acceptance Test Report & Evidence
         title: Weekend 2 Acceptance Test Report & Evidence
         scope:
-            - ash_desk/docs/
+            - docs/
         source_files: []
         children: []
         depends_on: []
@@ -105,13 +105,13 @@ modules:
         dir_name: AshDesk — Elixir_Ash Booking Domain with Agentic Web Surface
         title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
         scope:
-            - ash_desk/mix.exs
-            - ash_desk/.formatter.exs
-            - ash_desk/.gitignore
-            - ash_desk/AGENTS.md
-            - ash_desk/README.md
-            - ash_desk/Architecture.md
-            - ash_desk/mix.lock
+            - mix.exs
+            - .formatter.exs
+            - .gitignore
+            - AGENTS.md
+            - README.md
+            - Architecture.md
+            - mix.lock
         source_files: []
         children:
             - agentic_web_reference
@@ -128,7 +128,7 @@ modules:
         dir_name: Static Assets, DB Seeds & I18n Payloads
         title: Static Assets, DB Seeds & I18n Payloads
         scope:
-            - ash_desk/priv/
+            - priv/
         source_files: []
         children: []
         depends_on: []
@@ -137,7 +137,7 @@ modules:
         dir_name: AshDesk ExUnit Test Suite
         title: AshDesk ExUnit Test Suite
         scope:
-            - ash_desk/test/
+            - test/
         source_files: []
         children: []
         depends_on: []
@@ -146,7 +146,7 @@ modules:
         dir_name: AshDesk Web Layer
         title: AshDesk Web Layer
         scope:
-            - ash_desk/lib/ash_desk_web/
+            - lib/ash_desk_web/
         source_files: []
         children:
             - web_layer/live_page_views
@@ -160,8 +160,8 @@ modules:
         dir_name: Live Schedule Board & Shared Layout Components
         title: Live Schedule Board & Shared Layout Components
         scope:
-            - ash_desk/lib/ash_desk_web/live/
-            - ash_desk/lib/ash_desk_web/components/
+            - lib/ash_desk_web/live/
+            - lib/ash_desk_web/components/
         source_files: []
         children: []
         depends_on: []
@@ -172,7 +172,7 @@ modules:
         dir_name: Public Web Controllers & Page Templates
         title: Public Web Controllers & Page Templates
         scope:
-            - ash_desk/lib/ash_desk_web/controllers/
+            - lib/ash_desk_web/controllers/
         source_files: []
         children: []
         depends_on: []
@@ -183,9 +183,9 @@ modules:
         dir_name: Phoenix HTTP Endpoint & Router Wiring
         title: Phoenix HTTP Endpoint & Router Wiring
         scope:
-            - ash_desk/lib/ash_desk_web/endpoint.ex
-            - ash_desk/lib/ash_desk_web/router.ex
-            - ash_desk/lib/ash_desk_web/plugs/
+            - lib/ash_desk_web/endpoint.ex
+            - lib/ash_desk_web/router.ex
+            - lib/ash_desk_web/plugs/
         source_files: []
         children: []
         depends_on: []

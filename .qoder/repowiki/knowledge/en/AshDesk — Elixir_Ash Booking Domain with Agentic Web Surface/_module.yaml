@@ -2,13 +2,13 @@ schema_version: 1
 module_path: root
 title: AshDesk — Elixir/Ash Booking Domain with Agentic Web Surface
 scope:
-    - ash_desk/mix.exs
-    - ash_desk/.formatter.exs
-    - ash_desk/.gitignore
-    - ash_desk/AGENTS.md
-    - ash_desk/README.md
-    - ash_desk/Architecture.md
-    - ash_desk/mix.lock
+    - mix.exs
+    - .formatter.exs
+    - .gitignore
+    - AGENTS.md
+    - README.md
+    - Architecture.md
+    - mix.lock
 source_files: []
 depends_on: []
 related_to: []

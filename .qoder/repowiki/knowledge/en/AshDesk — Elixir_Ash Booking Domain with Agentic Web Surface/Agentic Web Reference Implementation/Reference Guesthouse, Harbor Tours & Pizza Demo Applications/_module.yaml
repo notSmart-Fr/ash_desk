@@ -2,7 +2,7 @@ schema_version: 1
 module_path: agentic_web_reference/examples
 title: Reference Guesthouse, Harbor Tours & Pizza Demo Applications
 scope:
-    - ash_desk/_reference/agentic-web/examples/
+    - _reference/agentic-web/examples/
 source_files: []
 depends_on: []
 related_to: []

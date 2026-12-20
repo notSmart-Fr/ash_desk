@@ -2,7 +2,7 @@ schema_version: 1
 module_path: assets
 title: Phoenix LiveView Frontend Assets (CSS/JS Bundle)
 scope:
-    - ash_desk/assets/
+    - assets/
 source_files: []
 depends_on: []
 related_to:

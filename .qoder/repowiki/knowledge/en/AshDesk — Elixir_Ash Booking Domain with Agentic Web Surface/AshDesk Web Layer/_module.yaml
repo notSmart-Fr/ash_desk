@@ -2,7 +2,7 @@ schema_version: 1
 module_path: web_layer
 title: AshDesk Web Layer
 scope:
-    - ash_desk/lib/ash_desk_web/
+    - lib/ash_desk_web/
 source_files: []
 depends_on: []
 related_to:

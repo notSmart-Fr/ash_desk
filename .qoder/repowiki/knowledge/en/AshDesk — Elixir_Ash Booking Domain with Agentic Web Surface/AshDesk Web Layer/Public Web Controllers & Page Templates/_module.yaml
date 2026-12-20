@@ -2,7 +2,7 @@ schema_version: 1
 module_path: web_layer/page_controllers
 title: Public Web Controllers & Page Templates
 scope:
-    - ash_desk/lib/ash_desk_web/controllers/
+    - lib/ash_desk_web/controllers/
 source_files: []
 depends_on: []
 related_to:

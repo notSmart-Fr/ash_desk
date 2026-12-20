@@ -2,7 +2,7 @@ schema_version: 1
 module_path: agentic_web_reference/skills_agentify_website
 title: Agentify Website Runtime & Templates
 scope:
-    - ash_desk/_reference/agentic-web/skills/agentify-website/
+    - _reference/agentic-web/skills/agentify-website/
 source_files: []
 depends_on: []
 related_to:

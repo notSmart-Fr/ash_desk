@@ -1,1 +1,1 @@
-Phoenix + Ash Framework project that models a facility-booking domain as an OTP application, exposes it via Phoenix controllers/LiveView, and ships generated JS/JSON manifests so external agents can discover and book resources over HTTP.
+Phoenix + Ash project modeling a facility-booking domain, exposing it over HTTP/LiveView, and compiling a deterministic agent tool manifest plus MCP and bridge assets consumed by external agents.

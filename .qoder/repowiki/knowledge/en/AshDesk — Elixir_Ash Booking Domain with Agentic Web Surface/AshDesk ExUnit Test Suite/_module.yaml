@@ -2,7 +2,7 @@ schema_version: 1
 module_path: tests
 title: AshDesk ExUnit Test Suite
 scope:
-    - ash_desk/test/
+    - test/
 source_files: []
 depends_on: []
 related_to: []
