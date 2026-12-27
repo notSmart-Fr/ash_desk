@@ -2,6 +2,12 @@ import Config
 
 config :ash_desk, Oban, testing: :manual
 
+# Keep the shared test default IP well above the volume of POST requests the
+# existing suite makes; rate-limit tests override this and reset buckets.
+config :ash_desk, :negotiation_rate_limit,
+  limit: 1_000,
+  window_ms: 60_000
+
 config :ash,
   policies: [show_policy_breakdowns?: true],
   keyset_signing_secret: "i8Y/gIvfPf3WA9YQi/Vcwq05zAe+y7I6v+AjxPT5Mbk",

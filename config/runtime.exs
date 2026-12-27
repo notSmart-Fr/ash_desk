@@ -20,9 +20,6 @@ if System.get_env("PHX_SERVER") do
   config :ash_desk, AshDeskWeb.Endpoint, server: true
 end
 
-config :ash_desk, AshDeskWeb.Endpoint,
-  http: [port: String.to_integer(System.get_env("PORT", "4000"))]
-
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :ash_desk, AshDeskWeb.Endpoint,
@@ -41,6 +38,13 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
+  parse_positive_int = fn value, default ->
+    case value && Integer.parse(String.trim(value)) do
+      {int, ""} when int > 0 -> int
+      _ -> default
+    end
+  end
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """
@@ -51,8 +55,8 @@ if config_env() == :prod do
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
   config :ash_desk, AshDesk.Repo,
-    # ssl: true,
     url: database_url,
+    ssl: true,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`
     # pool_count: 4,
@@ -70,7 +74,23 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  # Render provides the external hostname through RENDER_EXTERNAL_HOSTNAME.
+  host = System.get_env("RENDER_EXTERNAL_HOSTNAME") || "localhost"
+
+  # PORT defaults to 4000 when unset or malformed.
+  port = parse_positive_int.(System.get_env("PORT"), 4000)
+
+  # Optional overrides for the POST /api/negotiations per-IP rate limit.
+  # NEGOTIATION_RATE_LIMIT: max requests per window (default 10).
+  # NEGOTIATION_RATE_LIMIT_WINDOW_MS: fixed window in milliseconds (default 60000).
+  negotiation_rate_limit = parse_positive_int.(System.get_env("NEGOTIATION_RATE_LIMIT"), 10)
+
+  negotiation_rate_limit_window_ms =
+    parse_positive_int.(System.get_env("NEGOTIATION_RATE_LIMIT_WINDOW_MS"), 60_000)
+
+  config :ash_desk, :negotiation_rate_limit,
+    limit: negotiation_rate_limit,
+    window_ms: negotiation_rate_limit_window_ms
 
   config :ash_desk, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
@@ -81,7 +101,8 @@ if config_env() == :prod do
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
       # See the documentation on https://bandit.hexdocs.pm/Bandit.html#t:options/0
       # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      ip: {0, 0, 0, 0, 0, 0, 0, 0},
+      port: port
     ],
     secret_key_base: secret_key_base
 

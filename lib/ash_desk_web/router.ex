@@ -11,6 +11,7 @@ defmodule AshDeskWeb.Router do
   end
 
   pipeline :api do
+    plug AshDeskWeb.Plugs.NegotiationRateLimit
     plug :accepts, ["json"]
   end
 
@@ -33,6 +34,7 @@ defmodule AshDeskWeb.Router do
   end
 
   scope "/", AshDeskWeb do
+    get "/healthz", HealthController, :show
     get "/.well-known/search", DiscoveryController, :search
     get "/llms.txt", DiscoveryController, :llms
   end

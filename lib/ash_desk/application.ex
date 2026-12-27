@@ -20,6 +20,7 @@ defmodule AshDesk.Application do
       # Start to serve requests, typically the last entry
       {DNSCluster, query: Application.get_env(:ash_desk, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: AshDesk.PubSub},
+      AshDesk.NegotiationRateLimit,
       AshDeskWeb.Endpoint
     ]
 

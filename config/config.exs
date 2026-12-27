@@ -85,6 +85,13 @@ config :ash_desk,
   generators: [timestamp_type: :utc_datetime],
   ash_domains: [AshDesk.BookingDomain]
 
+# Per-IP fixed-window rate limit for the public POST /api/negotiations endpoint.
+# Production can override these through the NEGOTIATION_RATE_LIMIT and
+# NEGOTIATION_RATE_LIMIT_WINDOW_MS environment variables (see runtime.exs).
+config :ash_desk, :negotiation_rate_limit,
+  limit: 10,
+  window_ms: 60_000
+
 # Configure the endpoint
 config :ash_desk, AshDeskWeb.Endpoint,
   url: [host: "localhost"],
