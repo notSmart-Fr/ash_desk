@@ -1,1 +1,1 @@
-Phoenix + Ash project modeling a facility-booking domain, exposing it over HTTP/LiveView, publishing a deterministic agent tool manifest plus MCP/bridge assets consumed by external agents.
+Phoenix + Ash facility-booking application packaged for Render, exposing HTTP/LiveView booking, a deterministic agent tool manifest, and an MCP/bridge asset surface.

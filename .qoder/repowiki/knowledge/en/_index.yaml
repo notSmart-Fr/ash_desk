@@ -1,9 +1,9 @@
 # 知识卡导出索引文件
 schema_version: 1
 locale: en
-commit: d8516b4268d25250ed0bc4aae7c0a2afd723ef0e
+commit: cf9aded9120bfd68a788ce4568a4056fc9453630
 branch: master
-exported_at: "2026-12-27T08:36:10Z"
+exported_at: "2027-01-01T08:53:17Z"
 modules:
     agentic_web_reference:
         dir_name: Agentic Web Reference Implementation

@@ -9,6 +9,7 @@
 - [config/test.exs](file://config/test.exs)
 - [mix.exs](file://mix.exs)
 - [build.sh](file://build.sh)
+- [render.yaml](file://render.yaml)
 - [lib/ash_desk/application.ex](file://lib/ash_desk/application.ex)
 - [lib/ash_desk/release.ex](file://lib/ash_desk/release.ex)
 - [lib/ash_desk/repo.ex](file://lib/ash_desk/repo.ex)
@@ -16,9 +17,8 @@
 - [lib/ash_desk_web/router.ex](file://lib/ash_desk_web/router.ex)
 - [lib/ash_desk_web/controllers/health_controller.ex](file://lib/ash_desk_web/controllers/health_controller.ex)
 - [lib/ash_desk_web/telemetry.ex](file://lib/ash_desk_web/telemetry.ex)
-- [rel/overlays/bin/server](file://rel/overlays/bin/server)
-- [rel/overlays/bin/migrate](file://rel/overlays/bin/migrate)
-- [priv/repo/seeds.exs](file://priv/repo/seeds.exs)
+- [rel/overlays/bin/server.bat](file://rel/overlays/bin/server.bat)
+- [rel/overlays/bin/migrate.bat](file://rel/overlays/bin/migrate.bat)
 - [priv/static/.well-known/nsdeploy.json](file://priv/static/.well-known/nsdeploy.json)
 - [test/ash_desk_web/health_controller_test.exs](file://test/ash_desk_web/health_controller_test.exs)
 </cite>
@@ -36,7 +36,7 @@
 10. Appendices
 
 ## Introduction
-This document provides a complete, operational reference for deploying AshDesk to production. It covers how production configuration is shaped by `config/prod.exs` and `config/runtime.exs`, the exact build sequence produced by `build.sh` (which Render's bootstrapping relies on), the overlay launchers shipped with the release, the built-in `/healthz` readiness probe, environment differences from development, container/Docker runtime guidance, a deployment checklist with rollback procedure, and diagnostic runbooks for validating logs, HTTP endpoints, and `.well-known` assets. Common failure modes such as SSL termination mismatches, stale digests, unapplied migrations, and memory growth caused by long-lived Loggers are catalogued with remediations.
+This document provides a complete, operational reference for deploying AshDesk to production. It covers how production configuration is shaped by `config/prod.exs` and `config/runtime.exs`, the exact build sequence produced by `build.sh` (which Render's bootstrapping relies on), the Render-specific `render.yaml` runtime descriptor, the overlay launchers shipped with the release, the built-in `/healthz` readiness probe, environment differences from development, container/Docker runtime guidance, a deployment checklist with rollback procedure, and diagnostic runbooks for validating logs, HTTP endpoints, and `.well-known` assets. Common failure modes such as SSL termination mismatches, stale digests, unapplied migrations, and memory growth caused by long-lived Loggers are catalogued with remediations.
 
 ## Project Structure Overview
 AshDesk is a Phoenix application built on Elixir/OTP. The production surface is composed of:
@@ -45,6 +45,7 @@ AshDesk is a Phoenix application built on Elixir/OTP. The production surface is 
 - Web endpoint and routing under `lib/ash_desk_web/`.
 - Static assets and `.well-known` metadata under `priv/static/`.
 - Mix tasks and aliases that drive builds under `mix.exs`, plus the root-level `build.sh` used by Render.
+- A Render-specific deployment descriptor (`render.yaml`) that selects the `elixir` runtime, the `free` plan, and ties `buildCommand`/`startCommand`/`healthCheckPath` to the release artifacts built by `build.sh`.
 
 ```mermaid
 graph TB
@@ -58,6 +59,8 @@ graph TB
     F --> I["Plug.Static (priv/static)"]
     I --> J[".well-known/*"]
     BS["build.sh"] --> A
+    RY["render.yaml"] --> BS
+    RY --> REL["_build/prod/rel/ash_desk/bin/{migrate,server}"]
 ```
 
 **Diagram sources**
@@ -65,14 +68,16 @@ graph TB
 - [config/config.exs:1-145](file://config/config.exs#L1-L145)
 - [config/prod.exs:1-32](file://config/prod.exs#L1-L32)
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
-- [lib/ash_desk/application.ex:1-39](file://lib/ash_desk/application.ex#L1-L39)
+- [lib/ash_desk/application.ex:1-40](file://lib/ash_desk/application.ex#L1-L40)
 - [lib/ash_desk_web/endpoint.ex:1-67](file://lib/ash_desk_web/endpoint.ex#L1-L67)
 - [lib/ash_desk_web/router.ex:1-69](file://lib/ash_desk_web/router.ex#L1-L69)
 - [build.sh:1-8](file://build.sh#L1-L8)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 **Section sources**
 - [mix.exs:1-139](file://mix.exs#L1-L139)
 - [config/config.exs:1-145](file://config/config.exs#L1-L145)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 ## Core Components
 This section summarizes the components relevant to production operation.
@@ -82,6 +87,7 @@ This section summarizes the components relevant to production operation.
 - **Runtime environment resolution**: Runtime variables such as `PHX_SERVER`, `PORT`, `DATABASE_URL`, `POOL_SIZE`, `SECRET_KEY_BASE`, `RENDER_EXTERNAL_HOSTNAME`, `DNS_CLUSTER_QUERY`, and `NEGOTIATION_RATE_LIMIT` are read at startup from environment variables. Missing required values raise descriptive errors at start.
 - **Release helpers**: `AshDesk.Release.migrate/0` and `AshDesk.Release.rollback/2` provide Mix-free DB administration inside the running release binary.
 - **Telemetry**: Endpoint request lifecycle and database query timings are collected via Telemetry and exposed through metrics.
+- **Render descriptor**: `render.yaml` describes the ash-desk web service: it uses the Elixir runtime on the free plan, runs `chmod +x build.sh && ./build.sh` as `buildCommand`, starts the generated release by chaining `_build/prod/rel/ash_desk/bin/migrate` then `_build/prod/rel/ash_desk/bin/server`, probes `GET /healthz`, and supplies `MIX_ENV=prod`, `SECRET_KEY_BASE`, `DATABASE_URL`, `NEGOTIATION_RATE_LIMIT=10`, and `NEGOTIATION_RATE_LIMIT_WINDOW_MS=60000`.
 
 **Section sources**
 - [mix.exs:1-139](file://mix.exs#L1-L139)
@@ -89,6 +95,7 @@ This section summarizes the components relevant to production operation.
 - [lib/ash_desk/release.ex:1-30](file://lib/ash_desk/release.ex#L1-L30)
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
 - [lib/ash_desk_web/telemetry.ex:1-93](file://lib/ash_desk_web/telemetry.ex#L1-L93)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 ## Architecture Overview
 The runtime supervision tree and web stack are shown below. Note DNS clustering, Oban background jobs, PubSub, and Bandit-backed HTTP adapter.
@@ -101,6 +108,7 @@ graph TB
         AP --> O["Oban"]
         AP --> DC["DNSCluster"]
         AP --> PS["PubSub"]
+        AP --> NLR["NegotiationRateLimit"]
         AP --> EP["Endpoint (Bandit)"]
         EP --> RO["Router"]
         EP --> PL1["Plugs<br/>Session, Parsers, Head, Id"]
@@ -115,7 +123,7 @@ graph TB
 ```
 
 **Diagram sources**
-- [lib/ash_desk/application.ex:1-39](file://lib/ash_desk/application.ex#L1-L39)
+- [lib/ash_desk/application.ex:1-40](file://lib/ash_desk/application.ex#L1-L40)
 - [lib/ash_desk_web/endpoint.ex:1-67](file://lib/ash_desk_web/endpoint.ex#L1-L67)
 - [lib/ash_desk_web/router.ex:1-69](file://lib/ash_desk_web/router.ex#L1-L69)
 - [config/config.exs:1-145](file://config/config.exs#L1-L145)
@@ -125,7 +133,7 @@ graph TB
 ### Production Configuration Surface
 
 #### Endpoint hostname, port, and TLS considerations
-- At runtime, the endpoint’s URL host is derived from `RENDER_EXTERNAL_HOSTNAME` when set, otherwise defaults to `localhost`; the URL scheme is always `https` and the advertised port is 443, regardless of what the underlying Bandit server actually listens on.
+- At runtime, the endpoint's URL host is derived from `RENDER_EXTERNAL_HOSTNAME` when set, otherwise defaults to `localhost`; the URL scheme is always `https` and the advertised port is 443, regardless of what the underlying Bandit server actually listens on.
 - Production enables `force_ssl` with `rewrite_on: [:x_forwarded_proto]` and excludes localhost hosts from rewriting; `/healthz` is explicitly excluded from the redirect rules so orchestrators can probe it over plain HTTP. Reverse proxies terminating TLS must send `X-Forwarded-Proto: https`, otherwise HTTP responses will be rewritten or rejected.
 - In dev, code reloading, debug errors, and verbose logger formatters are enabled. In prod, `logger level: :info` is used and `force_ssl` is applied.
 
@@ -155,12 +163,39 @@ graph TB
 
 #### Secret env vars resolved at startup
 - `SECRET_KEY_BASE` is required in production and raises if absent.
-- The same secret feeds into the Ash keyset signing secret, ensuring consistent signing across Ash resources.
+- The same secret feeds into the Ash keyset signing secret via `crypto.mac(:hmac, :sha256, ..., "ash keyset signing")`, ensuring consistent signing across Ash resources.
 - The cookie signing salt is defined in endpoint module code; keep `SECRET_KEY_BASE` rotation procedures coordinated with session invalidation requirements.
 
 **Section sources**
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
 - [lib/ash_desk_web/endpoint.ex:1-67](file://lib/ash_desk_web/endpoint.ex#L1-L67)
+
+### Render Runtime Descriptor (`render.yaml`)
+`render.yaml` is a Render-specific runtime configuration file that describes the ash-desk web service so Render can provision and manage its lifecycle without platform-specific glue code. It lives at the repository root alongside `build.sh` and `mix.exs`.
+
+Key attributes declared in the single `web` service entry:
+
+| Attribute | Value | Purpose |
+|---|---|---|
+| `type` | `web` | Declares a long-running HTTP web process rather than a worker or cron job. |
+| `name` | `ash-desk` | Human-readable service name shown in the Render dashboard. |
+| `runtime` | `elixir` | Selects the Elixir runtime image so `mix` and `erl` are available during build and start phases. |
+| `plan` | `free` | Uses Render's free tier for this service instance. |
+| `buildCommand` | `chmod +x build.sh && ./build.sh` | Ensures the POSIX build script has execute permission, then delegates the entire prod build to `build.sh`. |
+| `startCommand` | `_build/prod/rel/ash_desk/bin/migrate && _build/prod/rel/ash_desk/bin/server` | First runs pending migrations against the production database, then starts the release server in the foreground. |
+| `healthCheckPath` | `/healthz` | Health probe target. Render pings this path every 60 seconds. |
+| `envVars.key: MIX_ENV` | `prod` | Forces `:prod` for every step Render executes during build/start, making compile-time and runtime configs apply uniformly. |
+| `envVars.key: SECRET_KEY_BASE` | (sync: false) | Must be injected manually in the Render dashboard; not committed. Required by `config/runtime.exs`. |
+| `envVars.key: DATABASE_URL` | (sync: false) | Production PostgreSQL connection string supplied at runtime; required by `config/runtime.exs`. |
+| `envVars.key: NEGOTIATION_RATE_LIMIT` | `10` | Default maximum requests per window for POST `/api/negotiations`, matching the parser fallback in `config/runtime.exs`. |
+| `envVars.key: NEGOTIATION_RATE_LIMIT_WINDOW_MS` | `60000` | Default fixed window length for the negotiation rate limiter. |
+
+Because `buildCommand` reuses the existing `build.sh`, the Render pipeline produces exactly the same `_build/prod/rel/ash_desk/` artifact as a manual CI build. Because `startCommand` chains `bin/migrate` before `bin/server`, a new deploy applies all outstanding schema changes before accepting traffic, and the health probe only becomes green once the release itself is healthy. If you add more env vars later, mirror them here alongside their `config/runtime.exs` readers — for example `PORT`, `POOL_SIZE`, or `DNS_CLUSTER_QUERY`.
+
+**Section sources**
+- [render.yaml:1-19](file://render.yaml#L1-L19)
+- [build.sh:1-8](file://build.sh#L1-L8)
+- [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
 
 ### Production Build Process
 The production build produces digested, minified static assets and a hardened release artifact. The canonical entry point is `build.sh` at the repository root, which is invoked by Render during the build phase.
@@ -206,21 +241,20 @@ Additional notes:
 - [lib/ash_desk_web/endpoint.ex:1-67](file://lib/ash_desk_web/endpoint.ex#L1-L67)
 
 ### Render Bootstrapping and Overlay Launchers
-Render discovers a project’s build command from the presence of `build.sh` at the repo root; the script therefore performs the entire prod build (`deps.get`, `compile`, `assets.deploy`, `phx.gen.release`, `release`). The resulting artifact lives under `_build/prod/rel/ash_desk/` and includes the following overlays shipped by Phoenix:
+Render discovers a project's build command from the presence of `render.yaml` and `build.sh`; the YAML's `buildCommand` performs `chmod +x build.sh && ./build.sh`, and the `startCommand` chains `_build/prod/rel/ash_desk/bin/migrate && _build/prod/rel/ash_desk/bin/server`. The resulting artifact lives under `_build/prod/rel/ash_desk/` and includes the following overlays shipped by Phoenix:
 
 | Script | Purpose | Behaviour |
 |---|---|---|
-| `rel/overlays/bin/server` | Foreground server entrypoint (POSIX mode `100755`) | Exports `PHX_SERVER=true` and execs `ash_desk start`, launching the OTP app in a supervised foreground loop for Render’s process manager. |
+| `rel/overlays/bin/server` | Foreground server entrypoint (POSIX mode `100755`) | Exports `PHX_SERVER=true` and execs `ash_desk start`, launching the OTP app in a supervised foreground loop for Render's process manager. |
 | `rel/overlays/bin/migrate` | One-shot DB migration (POSIX mode `100755`) | Invokes `AshDesk.Release.migrate` inside the running release, applying all pending migrations. |
 | `rel/overlays/bin/server.bat` | Windows variant | Sets `PHX_SERVER=true` and invokes the release with `start`. |
 | `rel/overlays/bin/migrate.bat` | Windows variant | Invokes the release with `eval AshDesk.Release.migrate`. |
 
-Because these scripts call the release binary directly, no Mix/Elixir install is required on the deployed container image. Set `RELEASE_DYN_PASSWORD=false` and rely on `SECRET_KEY_BASE`, `DATABASE_URL`, `RENDER_EXTERNAL_HOSTNAME` and `PORT` as environment variables supplied by the platform.
+Because these scripts call the release binary directly, no Mix/Elixir install is required on the deployed container image. Set `RELEASE_DYN_PASSWORD=false` and rely on `SECRET_KEY_BASE`, `DATABASE_URL`, `RENDER_EXTERNAL_HOSTNAME` and `PORT` as environment variables supplied by the platform. When running Render, note that `MIX_ENV=prod` is already injected globally by `render.yaml`; on other platforms set `MIX_ENV=prod` yourself or pass it into the release start command.
 
 **Section sources**
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 - [build.sh:1-8](file://build.sh#L1-L8)
-- [rel/overlays/bin/server:1-2](file://rel/overlays/bin/server#L1-L2)
-- [rel/overlays/bin/migrate:1-2](file://rel/overlays/bin/migrate#L1-L2)
 - [rel/overlays/bin/server.bat:1-2](file://rel/overlays/bin/server.bat#L1-L2)
 - [rel/overlays/bin/migrate.bat:1-1](file://rel/overlays/bin/migrate.bat#L1-L1)
 
@@ -237,10 +271,11 @@ rel/overlays/bin/migrate            # or: bin/ash_desk eval AshDesk.Release.migr
 bin/ash_desk eval "AshDesk.Release.rollback(AshDesk.Repo, <version>)"
 ```
 
-Because the module reads `:ecto_repos` from application env, adding a second repo later automatically extends migration coverage without edits.
+Because the module reads `:ecto_repos` from application env, adding a second repo later automatically extends migration coverage without edits. On Render, `startCommand` already calls `_build/prod/rel/ash_desk/bin/migrate` before starting the server, so new deploys are pre-flight-safe by design.
 
 **Section sources**
 - [lib/ash_desk/release.ex:1-30](file://lib/ash_desk/release.ex#L1-L30)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 ### Health Check Endpoint: `GET /healthz`
 A lightweight readiness probe is mounted under the root scope in `AshDeskWeb.Router` (outside the rate-limited `/api` pipeline):
@@ -259,7 +294,7 @@ end
 - Unhealthy response: `503 Service Unavailable` with JSON body `{"status":"unavailable"}`.
 - Failure details are deliberately never returned. The controller documentation states this explicitly, and tests confirm that neither the error term, the SQL statement, nor exception messages leak into the body.
 
-`/healthz` is registered in two places: it is served by the endpoint like any other route, and it is listed under `exclude.paths` in `force_ssl` in `config/prod.exs`, so probes issued over plain HTTP behind the proxy still succeed. Use it as the orchestrator/readiness probe target instead of hitting the root HTML page.
+`/healthz` is registered in two places: it is served by the endpoint like any other route, and it is listed under `exclude.paths` in `force_ssl` in `config/prod.exs`, so probes issued over plain HTTP behind the proxy still succeed. Use it as the orchestrator/readiness probe target instead of hitting the root HTML page. Render consumes it natively through `healthCheckPath: /healthz`.
 
 Recommended orchestration wiring:
 - Liveness: `GET /healthz` (no auth, small payload, ~1–2 s worst case due to `@check_timeout`).
@@ -269,6 +304,7 @@ Recommended orchestration wiring:
 - [lib/ash_desk_web/controllers/health_controller.ex:1-53](file://lib/ash_desk_web/controllers/health_controller.ex#L1-L53)
 - [lib/ash_desk_web/router.ex:1-69](file://lib/ash_desk_web/router.ex#L1-L69)
 - [config/prod.exs:1-32](file://config/prod.exs#L1-L32)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 - [test/ash_desk_web/health_controller_test.exs:1-53](file://test/ash_desk_web/health_controller_test.exs#L1-L53)
 
 ### Environment Differences from Development
@@ -284,12 +320,14 @@ Recommended orchestration wiring:
 | Server mode | Usually starts via `mix phx.server` | Needs `PHX_SERVER=true` in releases |
 | Email adapter | Local | Requires production adapter in runtime |
 | Keyset signing | Dev hard-coded | Derived from `SECRET_KEY_BASE` |
+| Rate limit policy | Inherited defaults | Render supplies `NEGOTIATION_RATE_LIMIT`/`NEGOTIATION_RATE_LIMIT_WINDOW_MS` unless overridden at runtime |
 
 **Section sources**
 - [config/dev.exs:1-92](file://config/dev.exs#L1-L92)
 - [config/config.exs:1-145](file://config/config.exs#L1-L145)
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
 - [config/test.exs:1-62](file://config/test.exs#L1-L62)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 ### Effect of `start_permanent: true` in production
 In `mix.exs`, `start_permanent: true` is set when the environment is `:prod`. This instructs OTP to run the application processes permanently so that restart policies behave like long-running services rather than transient scripts. Combined with a proper supervision tree, this ensures stable long-term operation.
@@ -333,17 +371,17 @@ Release start command shape:
 
 **Section sources**
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
-- [lib/ash_desk/application.ex:1-39](file://lib/ash_desk/application.ex#L1-L39)
+- [lib/ash_desk/application.ex:1-40](file://lib/ash_desk/application.ex#L1-L40)
 - [mix.exs:1-139](file://mix.exs#L1-L139)
 
 ### Deployment Checklist
 Before promoting a release:
-- Apply migrations: run `rel/overlays/bin/migrate` (which calls `AshDesk.Release.migrate`) against the production database before starting new instances, ensuring zero-downtime strategies are handled if schema changes are backwards-incompatible.
-- Deploy assets: let `build.sh` run `mix assets.deploy` as part of the build pipeline so cache manifests and digested filenames are baked into the release.
+- Apply migrations: run `rel/overlays/bin/migrate` (which calls `AshDesk.Release.migrate`) against the production database before starting new instances, ensuring zero-downtime strategies are handled if schema changes are backwards-incompatible. On Render this is automatic because `startCommand` runs `bin/migrate` before `bin/server`.
+- Deploy assets: let `build.sh` run `mix assets.deploy` as part of the build pipeline so cache manifests and digested filenames are baked into the release. On Render, `buildCommand: chmod +x build.sh && ./build.sh` guarantees this step.
 - Seeding: do not auto-run seeds in production. If seeding is required, execute it manually and idempotently using the existing seed script semantics.
 - Secrets: confirm `SECRET_KEY_BASE`, `DATABASE_URL`, and any mailer or third-party secrets are injected at runtime. Rotate secrets only after rolling rollout.
 - Firewall: ensure ingress allows only intended ports (typically TLS-terminated by a proxy), while the app listens on its internal `PORT`.
-- Health checks: point orchestrator probes at `GET /healthz`. Because `/healthz` is excluded from `force_ssl` rewrite rules, it works even over plain HTTP behind an SSL-terminating proxy.
+- Health checks: point orchestrator probes at `GET /healthz`. Because `/healthz` is excluded from `force_ssl` rewrite rules, it works even over plain HTTP behind an SSL-terminating proxy. On Render, `healthCheckPath: /healthz` is configured centrally.
 
 ### Rollback Procedure
 1. Stop new instances first, leaving older healthy instances running.
@@ -351,7 +389,7 @@ Before promoting a release:
 3. Verify old assets serve correctly from the cached digest manifest.
 4. Confirm `DATABASE_URL` and `SECRET_KEY_BASE` point back to valid values.
 5. Restart older instances via `rel/overlays/bin/server` and monitor telemetry and logs.
-6. If database downgrade is needed, perform it during a maintenance window with active health checks.
+6. If database downgrade is needed, perform it during a maintenance window with active health checks. On Render, a reverted `render.yaml` that still chains `bin/migrate` will safely re-apply any forward-only migrations that were skipped by the earlier rollback.
 
 ## Dependency Analysis
 Production depends on OTP runtime tools, Phoenix ecosystem packages, Ash framework dependencies, Postgres, and optionally observability/reporters.
@@ -425,7 +463,7 @@ Key notes:
 
 **Section sources**
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
-- [lib/ash_desk/application.ex:1-39](file://lib/ash_desk/application.ex#L1-L39)
+- [lib/ash_desk/application.ex:1-40](file://lib/ash_desk/application.ex#L1-L40)
 - [lib/ash_desk/repo.ex:1-22](file://lib/ash_desk/repo.ex#L1-L22)
 - [lib/ash_desk_web/controllers/health_controller.ex:1-53](file://lib/ash_desk_web/controllers/health_controller.ex#L1-L53)
 
@@ -452,12 +490,13 @@ Key notes:
 
 #### Unapplied Migrations on Deploy
 - Symptom: Schema mismatch errors at Repo init or action execution.
-- Fix: Apply migrations before switching traffic to the new release. Call `rel/overlays/bin/migrate` (wrapping `AshDesk.Release.migrate`) as an early pre-deploy hook, and roll forward first where schema changes are backwards-compatible.
+- Fix: Apply migrations before switching traffic to the new release. Call `rel/overlays/bin/migrate` (wrapping `AshDesk.Release.migrate`) as an early pre-deploy hook, and roll forward first where schema changes are backwards-compatible. On Render this is enforced by `startCommand` chaining `bin/migrate` before `bin/server`, so a misconfigured `render.yaml` (e.g. omitting the migrate step) is usually the cause.
 
 **Section sources**
 - [lib/ash_desk/repo.ex:1-22](file://lib/ash_desk/repo.ex#L1-L22)
 - [lib/ash_desk/release.ex:1-30](file://lib/ash_desk/release.ex#L1-L30)
-- [rel/overlays/bin/migrate:1-2](file://rel/overlays/bin/migrate#L1-L2)
+- [rel/overlays/bin/migrate.bat:1-1](file://rel/overlays/bin/migrate.bat#L1-L1)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
 
 #### Memory Growth From Long-Lived Loggers
 - Symptom: Increasing memory usage over time despite low throughput.
@@ -468,7 +507,7 @@ Key notes:
 - [lib/ash_desk_web/telemetry.ex:1-93](file://lib/ash_desk_web/telemetry.ex#L1-L93)
 
 ## Conclusion
-A reliable production deployment of AshDesk hinges on strict separation between compile-time and runtime configuration, deterministic asset digests, hardened logger and privacy settings, and robust environment-driven secrets and DB connectivity. Following the `build.sh` build, `/healthz`-anchored deploy hooks (`rel/overlays/bin/migrate` + `AshDesk.Release`), checklist, and rollback steps here ensures deployments are repeatable, observable, and recoverable. Use the diagnostic runbooks to quickly identify whether failures originate in migrations, assets, database connectivity, or supervisor startup, and remediate accordingly.
+A reliable production deployment of AshDesk hinges on strict separation between compile-time and runtime configuration, deterministic asset digests, hardened logger and privacy settings, and robust environment-driven secrets and DB connectivity. Following the `build.sh` build, `/healthz`-anchored deploy hooks (`rel/overlays/bin/migrate` + `AshDesk.Release`), checklist, and rollback steps here ensures deployments are repeatable, observable, and recoverable. On Render, the single `render.yaml` descriptor centralizes the runtime contract — `elixir` runtime, `free` plan, `buildCommand`, `startCommand`, `healthCheckPath`, and the required `MIX_ENV`/`SECRET_KEY_BASE`/`DATABASE_URL`/rate-limit env vars — so the deploy pipeline remains identical whether triggered from GitHub or another SCM integration. Use the diagnostic runbooks to quickly identify whether failures originate in migrations, assets, database connectivity, or supervisor startup, and remediate accordingly.
 
 ## Appendices
 
@@ -476,13 +515,17 @@ A reliable production deployment of AshDesk hinges on strict separation between 
 ```mermaid
 sequenceDiagram
     participant Env as "OS Env"
-    participant Mix as "Release Runner"
+    participant Runner as "Release Runner"
+    participant Migration as "bin/migrate"
     participant App as "Application Supervisor"
     participant EP as "Endpoint"
     participant DB as "PostgreSQL"
 
-    Env->>Mix: "PHX_SERVER=true"
-    Mix->>App: "start_link()"
+    Env->>Runner: "PHX_SERVER=true"
+    Runner->>Migration: "Ecto.Migrator.run(:up, all: true)"
+    Migration->>DB: "connect (url from DATABASE_URL)"
+    DB-->>Migration: "schema applied"
+    Migration->>App: "start_link()"
     App->>DB: "connect (url from DATABASE_URL)"
     App->>EP: "start (Bandit, ip/port)"
     EP-->>Env: "listening on PORT"
@@ -492,6 +535,8 @@ sequenceDiagram
 
 **Diagram sources**
 - [config/runtime.exs:1-168](file://config/runtime.exs#L1-L168)
-- [lib/ash_desk/application.ex:1-39](file://lib/ash_desk/application.ex#L1-L39)
+- [lib/ash_desk/application.ex:1-40](file://lib/ash_desk/application.ex#L1-L40)
+- [lib/ash_desk/release.ex:1-30](file://lib/ash_desk/release.ex#L1-L30)
 - [lib/ash_desk_web/endpoint.ex:1-67](file://lib/ash_desk_web/endpoint.ex#L1-L67)
 - [lib/ash_desk_web/controllers/health_controller.ex:1-53](file://lib/ash_desk_web/controllers/health_controller.ex#L1-L53)
+- [render.yaml:1-19](file://render.yaml#L1-L19)
