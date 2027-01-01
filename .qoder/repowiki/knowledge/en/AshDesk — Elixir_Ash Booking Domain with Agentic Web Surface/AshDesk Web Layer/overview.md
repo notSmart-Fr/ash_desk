@@ -1,1 +1,1 @@
-Phoenix-based web layer that exposes AshDesk's facilities API, discovery routes, and a real-time schedule board through controllers, LiveView, and shared components.
+Phoenix web layer that wires controllers, LiveView schedule board, Ash JSON:API routes, health probe, CORS, and per-IP negotiation rate limiting into a single HTTP boundary.

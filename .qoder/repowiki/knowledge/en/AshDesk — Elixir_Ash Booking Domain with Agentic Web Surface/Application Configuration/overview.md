@@ -1,1 +1,1 @@
-Elixir/Phoenix configuration for the AshDesk application, defining compile-time app settings per environment and runtime secrets loaded from environment variables.
+Phoenix compile-time, per-environment, and runtime configuration for AshDesk, including Ecto, Oban, LiveView, endpoint, mailer, asset pipelines, and a per-IP rate limit for the public negotiation endpoint.

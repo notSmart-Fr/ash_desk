@@ -1,1 +1,1 @@
-Elixir + ExUnit + Ecto + Phoenix.ConnTest; relies on PostgreSQL via `Ecto.Adapters.SQL.Sandbox` (manual mode in `test_helper.exs`).
+Elixir + ExUnit + Ecto + Phoenix.ConnTest; relies on PostgreSQL via `Ecto.Adapters.SQL.Sandbox` (manual mode in `test_helper.exs`); integration-level endpoint tests assert JSON responses (status codes, bodies, and headers such as `retry-after` and `429` payloads).

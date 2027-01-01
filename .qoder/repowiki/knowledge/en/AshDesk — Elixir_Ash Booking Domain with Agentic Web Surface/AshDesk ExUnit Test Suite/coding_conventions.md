@@ -2,3 +2,5 @@
 - Connection-oriented tests use `use AshDeskWeb.ConnCase`, which supplies `@endpoint AshDeskWeb.Endpoint` and a `conn` fixture from `Phoenix.ConnTest.build_conn/0`.
 - Database mutation tests opt out of asynchronous execution by using `async: false`, since the module doc warns async mode is not recommended outside PostgreSQL setups.
 - Changeset validation assertions go through the shared `errors_on(changeset)` helper rather than inspecting changesets directly.
+- Endpoint tests send requests against `AshDeskWeb.Endpoint` and assert the resulting `conn.status`, `Plug.Conn.resp_body(conn)` content, and response headers (e.g. `retry-after`) in addition to status codes.
+- Cross-test isolation for globally mutating state uses explicit reset helpers (for example `AshDesk.NegotiationRateLimit.reset()`) called from teardown or individual tests rather than relying on process boundaries.

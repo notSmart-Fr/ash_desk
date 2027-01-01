@@ -1,1 +1,1 @@
-Phoenix + HEEx templates + Phoenix LiveView + Ash JSON:API router; CORS handled via a dedicated plug for agentic clients.
+Phoenix + HEEx + Phoenix LiveView + Ash JSON:API router; Ecto-backed health probe; per-IP fixed-window rate limit via a custom plug driven by an app config map.

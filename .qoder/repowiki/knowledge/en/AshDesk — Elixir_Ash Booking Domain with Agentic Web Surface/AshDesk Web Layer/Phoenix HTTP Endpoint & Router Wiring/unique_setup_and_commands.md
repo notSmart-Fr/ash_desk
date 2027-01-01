@@ -1,0 +1,1 @@
+`GET /healthz` readiness probe runs outside the rate-limited `:api` pipeline; tests can simulate database failures by setting `config :ash_desk, :database_health_check, fun` where the function returns `:ok`/`true` when healthy. Release migrations are invoked via `AshDesk.Release.migrate/0` or `AshDesk.Release.rollback(repo, version)` in deployments without Mix.

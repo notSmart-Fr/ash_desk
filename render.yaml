@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ash-desk
+    runtime: elixir
+    plan: free
+    buildCommand: chmod +x build.sh && ./build.sh
+    startCommand: _build/prod/rel/ash_desk/bin/migrate && _build/prod/rel/ash_desk/bin/server
+    healthCheckPath: /healthz
+    envVars:
+      - key: MIX_ENV
+        value: prod
+      - key: SECRET_KEY_BASE
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: NEGOTIATION_RATE_LIMIT
+        value: "10"
+      - key: NEGOTIATION_RATE_LIMIT_WINDOW_MS
+        value: "60000"

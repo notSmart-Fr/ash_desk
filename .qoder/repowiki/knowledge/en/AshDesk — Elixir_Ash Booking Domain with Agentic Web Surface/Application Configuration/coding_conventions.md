@@ -1,4 +1,5 @@
-- Secrets and environment-dependent values (database URL, pool size, host, SSL flags) are read through `System.get_env` inside `runtime.exs` rather than hard-coded, so they stay out of version control.
+- Secrets and environment-dependent values are read through `System.get_env` inside `runtime.exs` rather than hard-coded, keeping them out of version control.
 - Per-environment overrides are applied via `import_config "#{config_env()}.exs"` at the bottom of `config.exs`, keeping shared defaults centralized and env-specific tuning isolated.
 - Endpoint, repo, and application-wide settings follow the convention of being expressed as nested keyword lists under the `:ash_desk` application namespace (`config :ash_desk, ModuleName, ...`).
-- Runtime-only configuration lives exclusively in `runtime.exs`, while `config.exs` is kept free of any `System.get_env` calls to preserve compile-time predictability.
+- Runtime-only configuration lives exclusively in `runtime.exs`, while `config.exs` stays free of any `System.get_env` calls to preserve compile-time predictability.
+- Optional numeric environment variables are normalized through a local `parse_positive_int` helper that coerces to integers and falls back to documented defaults instead of raising on malformed input.

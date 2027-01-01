@@ -5,3 +5,5 @@
 - Deterministic output files are encoded through `AshDesk.AgenticWeb.OrderedJson.encode/1` (explicit key order, LF line endings) rather than the default `Jason.encode_to_string/2` to guarantee byte-identical `--check` comparisons.
 - LiveView templates wrap content in `<Layouts.app flash={@flash}>` and use the imported `<.input>` / `<.icon>` components instead of raw form markup or Heroicons modules directly.
 - Repo calls inside Ash resources are prohibited except by explicit opt-out: each call is annotated with `# credo:disable-for-next-line AshCredo.Check.Warning.RepoCallInResource`, mirroring the pattern used on the negotiation_offer raw claim path.
+- Endpoint-facing helpers that probe infrastructure (e.g. `HealthController.database_healthy?`) isolate their calls in `try/rescue/catch` and return boolean-like decisions so timeouts, errors and exits never propagate to callers.
+- Cross-process shared state owned by a GenServer (ETS tables, counters) is created in `init/1` and accessed through typed public APIs (`NegotiationRateLimit.hit/4`, `.config/0`, `.table/0`) so plugs and other layers never manipulate the ETS table directly.

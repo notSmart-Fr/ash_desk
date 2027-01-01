@@ -1,3 +1,4 @@
-- Route families live one directory per concern — `controllers/` for static/browser pages, `live/` for stateful UI, and a top-level router file importing Ash JSON:API.
+- Route families live one directory per concern — `controllers/` for browser/static pages, `live/` for stateful UI, and a top-level router file importing Ash JSON:API.
 - Shared UI primitives and root layouts are centralized in `components/` and reused by both Heex page templates and LiveView templates.
 - Error rendering is split by content type with paired `error_html.ex` and `error_json.ex` handlers consumed uniformly across controllers.
+- Cross-cutting request behavior (CORS, rate limiting, error formatting) is implemented as Plug modules registered inside pipelines rather than duplicated per route.

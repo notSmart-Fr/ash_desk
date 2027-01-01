@@ -5,8 +5,10 @@
 - [router.ex](file://lib/ash_desk_web/router.ex)
 - [api_facilities_controller.ex](file://lib/ash_desk_web/controllers/api_facilities_controller.ex)
 - [discovery_controller.ex](file://lib/ash_desk_web/controllers/discovery_controller.ex)
+- [health_controller.ex](file://lib/ash_desk_web/controllers/health_controller.ex)
 - [facility.ex](file://lib/ash_desk/booking_domain/facility.ex)
 - [negotiation_offer.ex](file://lib/ash_desk/booking_domain/negotiation_offer.ex)
+- [prod.exs](file://config/prod.exs)
 </cite>
 
 ## Table of Contents
@@ -23,10 +25,11 @@
 
 ## Introduction
 
-This document describes the hand-written REST endpoints exposed above the JSON:API layer in AshDesk. It covers three responsibility groups:
+This document describes the hand-written REST endpoints exposed above the JSON:API layer in AshDesk. It covers four responsibility groups:
 
 | Group | Purpose | Route prefix | Implementation |
 |---|---|---|---|
+| Readiness probe | Lightweight database availability check for orchestrators and load balancers | `/healthz` | `AshDeskWeb.HealthController.show` |
 | Public facility listing | Returns a stable JSON:API `facility` array without exposing hidden pricing data | `/api/facilities` | `AshDeskWeb.ApiFacilitiesController.index` |
 | Deterministic negotiation submission | Evaluates an offer against facility pricing rules and optionally reserves a slot | `/api/negotiations` via JsonApi action routing | `NegotiationOffer.submit_offer`, forwarded by `AshJsonApiRouter` |
 | Human- and agent-friendly discovery | Markdown facility search, plus a capability index page | `/.well-known/search` and `/llms.txt` | `AshDeskWeb.DiscoveryController.search` and `llms` |
@@ -34,6 +37,8 @@ This document describes the hand-written REST endpoints exposed above the JSON:A
 The endpoints are intentionally narrow. They read or mutate only public domain fields where appropriate, use `actor: nil` for anonymous reads, and avoid leaking internal values such as `min_acceptable_rate`. The JSON:API routes live under `/api/json` in the same router, which keeps the public scope clean and prevents generated JSON:API routes on the `Facility` resource.
 
 No authentication header is used for these endpoints. Access control relies instead on caller-provided fingerprint identity, per-call argument validation, database constraints, and the hidden-floor policy enforcement performed inside the arbiter.
+
+The `/healthz` probe is deliberately separated from the rate-limited `/api` pipeline so that infrastructure tooling does not consume a client quota or trigger negotiation rate limits.
 
 ## Project Structure
 
@@ -45,6 +50,7 @@ graph TB
     ApiJson["scope /api/json"]
     ApiScope["scope /api"]
     RootScope["scope /"]
+    Healthz["GET /healthz<br/>HealthController.show"]
     Facilities["GET /facilities<br/>ApiFacilitiesController.index"]
     JsonApiRouter["forward '/' to AshJsonApiRouter"]
     Negotiations["POST /negotiations<br/>via JsonApi submit_offer"]
@@ -59,15 +65,16 @@ graph TB
     ApiScope --> Facilities
     ApiScope --> JsonApiRouter
     JsonApiRouter --> Negotiations
+    RootScope --> Healthz
     RootScope --> Search
     RootScope --> Llmstxt
     RootScope --> ScheduleBoard
 ```
 
 **Diagram sources**
-- [router.ex:28-45](file://lib/ash_desk_web/router.ex#L28-L45)
-- [router.ex:47-52](file://lib/ash_desk_web/router.ex#L47-L52)
+- [router.ex:28-56](file://lib/ash_desk_web/router.ex#L28-L56)
 - [router.ex:54-56](file://lib/ash_desk_web/router.ex#L54-L56)
+- [health_controller.ex:20-26](file://lib/ash_desk_web/controllers/health_controller.ex#L20-L26)
 - [api_facilities_controller.ex:30-49](file://lib/ash_desk_web/controllers/api_facilities_controller.ex#L30-L49)
 - [discovery_controller.ex:38-56](file://lib/ash_desk_web/controllers/discovery_controller.ex#L38-L56)
 - [negotiation_offer.ex:152-158](file://lib/ash_desk/booking_domain/negotiation_offer.ex#L152-L158)
@@ -76,13 +83,90 @@ Key structural observations:
 
 1. `/api/json` is reserved exclusively for generated JSON:API routing through `AshJsonApiRouter`.
 2. `/api/facilities` is declared before the `/api` catch-all forward, so it receives facility listing requests before reaching the JSON:API router.
-3. Discovery routes are mounted directly under the root scope, independent from both API scopes.
-4. Policy-driven access remains in the Ash resources rather than in an HTTP-layer authentication plug for this surface.
+3. Discovery routes and the readiness probe are mounted directly under the root scope.
+4. The health route uses neither the `:api` nor the `:browser` pipe, leaving it free of rate limiting and cookie/session middleware.
+5. Policy-driven access remains in the Ash resources rather than in an HTTP-layer authentication plug for this surface.
 
 **Section sources**
-- [router.ex:1-67](file://lib/ash_desk_web/router.ex#L1-L67)
+- [router.ex:1-69](file://lib/ash_desk_web/router.ex#L1-L69)
 
 ## Core Components
+
+### Readiness Probe Controller
+
+`HealthController.show` implements a small readiness probe whose contract is defined entirely by its return value, not by an API schema generator. The module documents three behaviors:
+
+1. A successful `SELECT 1` round-trip returns `200` with body `{"status":"ok"}`.
+2. Any query failure, error tuple, exit, or caught exception returns `503` with body `{"status":"unavailable"}`.
+3. Failure diagnostics are never serialized into the response body.
+
+The controller sets `Content-Type: application/json` explicitly and encodes the body with `Jason.encode!`. Because the implementation raises only after `send_resp` is executed, an encoding failure becomes an application-level server error rather than leaked diagnostic text.
+
+Database health is resolved once per request through a function obtained from `Application.get_env(:ash_desk, :ash_desk, :database_health_check, &default_check/0)`. The default checker runs:
+
+```elixir
+AshDesk.Repo.query("SELECT 1", [], timeout: @check_timeout)
+```
+
+where `@check_timeout = 2_000`. A `:ok` result maps to healthy; any other shape maps to unhealthy.
+
+Test code replaces the function via the same config key, returning a zero-arity closure that yields `:ok`, `true`, an error tuple, an exception, or an exit atom. All non-healthy variants produce `503` without including the injected payload. This makes `/healthz` suitable for container startup liveness checks, load balancer probes, and rolling deployment rollbacks.
+
+| Property | Value |
+|---|---|
+| Method | `GET` |
+| Path | `/healthz` |
+| Query parameters | None |
+| Headers required | None |
+| Content type | `application/json` |
+| Success status | `200` |
+| Body when healthy | `{"status": "ok"}` |
+| Status when unhealthy | `503` |
+| Body when unhealthy | `{"status": "unavailable"}` |
+| Timeout applied to `SELECT 1` | `2000` ms |
+| Pipeline membership | None — outside `:api` and `:browser` |
+| Production SSL exclusion | `paths: ["/healthz"]` under `localhost` and `127.0.0.1` |
+
+A typical healthy invocation looks like:
+
+```
+curl --silent https://example.com/healthz
+{"status":"ok"}
+```
+
+Common error situations:
+
+| Condition | Result |
+|---|---|
+| Missing route path | 404 from the router |
+| Wrong HTTP method | Router method-not-allowed behavior |
+| Repository unavailable | `503` with the generic unavailable body |
+| Check function throws or exits | `503` with the generic unavailable body |
+| Check function returns anything except `:ok` or `true` | `503` with the generic unavailable body |
+| Response JSON encoder fails | Application-level server error |
+
+Security considerations:
+
+- No authentication header is inspected.
+- No caller-provided argument is accepted.
+- Error branches swallow stack traces, reason tuples, and message strings.
+- Only the literal `"ok"` or `"unavailable"` string can escape into the response body under normal operation.
+- The `2` second timeout bounds worst-case latency during prolonged network partition diagnosis.
+
+Client usage notes:
+
+- Treat `200` as healthy, everything else as unhealthy.
+- Do not retry aggressively on transient `503` values if the upstream deployment process already performs retries; the probe is intended as a quick pass/fail signal.
+- Prefer short polling intervals (for example seconds rather than tens of seconds) because each request costs one Postgres round trip within a bounded 2-second window.
+- Avoid embedding sensitive values anywhere near the probe call chain unless absolutely necessary for debugging.
+
+Production deployment also excludes `/healthz` from `force_ssl` redirects for `localhost` and `127.0.0.1`. Load-balancer or Kubernetes health checks should still treat the endpoint as an unauthenticated, fast, read-only probe, even when the rest of the site enforces HSTS and mandatory HTTPS.
+
+**Section sources**
+- [health_controller.ex:1-53](file://lib/ash_desk_web/controllers/health_controller.ex#L1-L53)
+- [router.ex:54-56](file://lib/ash_desk_web/router.ex#L54-L56)
+- [prod.exs:12-21](file://config/prod.exs#L12-L21)
+- [test/ash_desk_web/health_controller_test.exs:1-53](file://test/ash_desk_web/health_controller_test.exs#L1-L53)
 
 ### Public Facility Listing Controller
 
@@ -257,12 +341,13 @@ flowchart TD
 
 ## Architecture Overview
 
-The three endpoint families share one important architectural decision: public safety comes from explicit field selection and actor-based policy evaluation, not from duplicating authorization logic at the HTTP layer.
+The four endpoint families share one important architectural decision: public safety comes from explicit field selection and actor-based policy evaluation, not from duplicating authorization logic at the HTTP layer.
 
 ```mermaid
 graph LR
     Client["HTTP Client"]
     Router["AshDeskWeb.Router"]
+    HealthController["HealthController.show"]
     ApiController["ApiFacilitiesController.index"]
     DiscoveryController["DiscoveryController.search / llms"]
     JsonApi["AshJsonApiRouter"]
@@ -271,6 +356,7 @@ graph LR
     Database["Postgres"]
 
     Client --> Router
+    Router --> HealthController
     Router --> ApiController
     Router --> DiscoveryController
     Router --> JsonApi
@@ -283,6 +369,7 @@ graph LR
 
 **Diagram sources**
 - [router.ex:28-56](file://lib/ash_desk_web/router.ex#L28-L56)
+- [health_controller.ex:20-26](file://lib/ash_desk_web/controllers/health_controller.ex#L20-L26)
 - [api_facilities_controller.ex:30-49](file://lib/ash_desk_web/controllers/api_facilities_controller.ex#L30-L49)
 - [discovery_controller.ex:38-56](file://lib/ash_desk_web/controllers/discovery_controller.ex#L38-L56)
 - [negotiation_offer.ex:152-158](file://lib/ash_desk/booking_domain/negotiation_offer.ex#L152-L158)
@@ -294,8 +381,95 @@ At the resource boundary:
 - A dedicated `read_floor` action exists only for administrative contexts.
 - `NegotiationOffer.perform_submit_offer` reads the facility with `actor: %{admin: true}` internally, so the floor can participate in silent evaluation without being returned publicly.
 - All negotiated outcomes map constraint-related failures back to `Ash.Error.Invalid` messages suitable for JSON:API serialization rather than raw database diagnostics.
+- The health controller isolates the Postgres connectivity check behind an injectable function and a fixed 2-second timeout, so it behaves predictably for infrastructure tooling regardless of client volume or API-wide rate limits.
 
 ## Detailed Component Analysis
+
+### GET /healthz
+
+**Method**: `GET`  
+**Path**: `/healthz`  
+**Parent router**: `AshDeskWeb.Router` under the root scope  
+**Mapped function**: `AshDeskWeb.HealthController.show`  
+**Request body**: None  
+**Query parameters**: None  
+**Request headers required**: None  
+**Success status code**: `200`  
+**Content type**: `application/json`  
+**Body when healthy**: `{"status":"ok"}`  
+**Status when unhealthy**: `503`  
+**Body when unhealthy**: `{"status":"unavailable"}`  
+**Error exposure**: No internal failure message or Postgres reason is included in the response body
+
+The probe performs exactly one database round trip when enabled:
+
+```elixir
+AshDesk.Repo.query("SELECT 1", [], timeout: 2_000)
+```
+
+A `:ok` tuple causes the controller to return `200`. Every other result branch—including `{:error, _}`, an exited process, a thrown value, or any function value that returns something unexpected—results in `503`. There is no separate `400` or `404` range, because the endpoint takes no mutable user input.
+
+Test coverage replaces the entire checker through `Application.put_env(:ash_desk, :database_health_check, fun)`. Injected functions may return `:ok`, `true`, an error tuple, raise a string, or exit. In all unhealthy cases the response is `503` containing only `{"status":"unavailable"}`; test assertions confirm that raised payloads such as `boom`, `secret`, and `db_down_secret` do not appear in `resp_body`.
+
+| Property | Value |
+|---|---|
+| Authentication | Not required |
+| Authorization header | Not used |
+| Body | Not expected |
+| Parameters | No supported query parameters |
+| Timeout bound | 2000 milliseconds |
+| Rate limiting | Outside `:api` pipe |
+| SSL redirection | Excluded at `paths: ["/healthz"]` for `localhost` and `127.0.0.1` |
+| Test override key | `:ash_desk` application env `:database_health_check` |
+
+Example healthy request:
+
+```
+curl --silent https://example.com/healthz
+{"status":"ok"}
+```
+
+Example unhealthy response:
+
+```http
+HTTP/1.1 503 Service Unavailable
+Content-Type: application/json
+
+{"status":"unavailable"}
+```
+
+Common error cases:
+
+| Situation | Expected result |
+|---|---|
+| Unknown route path | 404 from the router |
+| Unsupported HTTP method | Method-not-allowed behavior from the router |
+| Repository connection error | `503` with `{\"status\":\"unavailable\"}` |
+| Network read exceeds 2 seconds | `503` with the generic unavailable body |
+| Checker function raises | `503`; exception is caught and suppressed |
+| Checker function exits | `503`; exit is caught and suppressed |
+| Return value is neither `:ok` nor `true` | `503` with the generic unavailable body |
+| `Jason.encode!` failure after the response is written | Application-level server error |
+
+Security considerations:
+
+- No authentication header is inspected and no parameter is trusted.
+- Secrets raised or returned by injected test functions are never logged to the HTTP response.
+- Failure paths deliberately choose uniform wording so that partial visibility cannot distinguish transient connection errors from permanent misconfiguration.
+- Keep monitoring alert thresholds aware that a genuine database outage will cause continuous `503` responses until recovery.
+
+Client usage notes:
+
+- Use `200` as ready and anything else as not ready.
+- Short-timeout polling works best because the controller bounds the blocking call to `2000` ms.
+- Treat repeated `503` values as a deployment warning rather than retrying indefinitely.
+- If your proxy rewrites or terminates TLS, remember that production configuration excludes `/healthz` from automatic `force_ssl` redirects only for loopback hostnames.
+
+**Section sources**
+- [health_controller.ex:1-53](file://lib/ash_desk_web/controllers/health_controller.ex#L1-L53)
+- [router.ex:54-56](file://lib/ash_desk_web/router.ex#L54-L56)
+- [prod.exs:12-21](file://config/prod.exs#L12-L21)
+- [test/ash_desk_web/health_controller_test.exs:1-53](file://test/ash_desk_web/health_controller_test.exs#L1-L53)
 
 ### GET /api/facilities
 
@@ -738,13 +912,13 @@ Security considerations:
 - It is intended for agent discovery and should be treated as part of the public API surface.
 
 **Section sources**
-- [discovery_controller.ex:58-56](file://lib/ash_desk_web/controllers/discovery_controller.ex#L58-L56)
-- [discovery_controller.ex:170-201](file://lib/ash_desk_web/controllers/discovery_controller.ex#L170-L201)
+- [discovery_controller.ex:58-201](file://lib/ash_desk_web/controllers/discovery_controller.ex#L58-L201)
 
 ## Dependency Analysis
 
 ```mermaid
 graph LR
+    HealthController["HealthController"]
     ApiController["ApiFacilitiesController"]
     FacilityResource["Facility resource"]
     DiscoveryController["DiscoveryController"]
@@ -752,6 +926,7 @@ graph LR
     ResourceLayer["BookingDomain resources"]
     Postgres["Postgres tables"]
 
+    HealthController --> Postgres
     ApiController --> FacilityResource
     DiscoveryController --> FacilityResource
     NegotiationAction --> FacilityResource
@@ -761,6 +936,7 @@ graph LR
 ```
 
 **Diagram sources**
+- [health_controller.ex:42-52](file://lib/ash_desk_web/controllers/health_controller.ex#L42-L52)
 - [api_facilities_controller.ex:30-56](file://lib/ash_desk_web/controllers/api_facilities_controller.ex#L30-L56)
 - [discovery_controller.ex:38-95](file://lib/ash_desk_web/controllers/discovery_controller.ex#L38-L95)
 - [negotiation_offer.ex:260-295](file://lib/ash_desk/booking_domain/negotiation_offer.ex#L260-L295)
@@ -772,13 +948,15 @@ Coupling summary:
 - Controllers select explicit public fields and pass control to Ash resources.
 - Policy enforcement, field protection, and argument validation live in resource modules.
 - Atomic probe-budget checks and advisory locking occur at the resource boundary through low-level Postgres helpers.
-- No circular dependency exists between controllers and resources; controllers depend on resources, and resources depend only on the data layer.
+- The health controller bypasses the resource layer entirely and calls `AshDesk.Repo.query` directly, accepting whatever shape the driver returns.
+- No circular dependency exists among controllers and resources; controllers and the health controller depend only on the data layer.
 
 Potential coupling risks:
 
 - Hardcoded response content types mean changing them requires controller updates rather than centralized configuration.
 - Discovery Markdown rendering is closely tied to field names and atom values; renaming `flexible_24h` or related atoms affects output strings.
 - The negotiation response envelope depends on how `Ash.JsonApi` serializes the `submit_offer` return map.
+- Changing `/healthz` contract without updating orchestration configurations breaks load balancer readiness checks.
 
 ## Performance Considerations
 
@@ -791,17 +969,28 @@ The negotiation endpoint is more sensitive to database contention:
 - Repeated failed claims are cheap because no attempt row is inserted.
 - Successful agreements create a booking record and update the attempt outcome.
 
+The `/healthz` probe must remain inexpensive:
+
+- Each healthy check issues exactly one lightweight `SELECT 1` query.
+- The `2000` millisecond timeout ensures a hung repository does not stall incoming probe traffic indefinitely.
+- Exceptions and exits are caught inside the controller instead of bubbling through supervisor trees.
+- Because the route skips the `:api` pipe, it avoids negotiation-specific rate limiting and JSON negotiation overhead.
+
 Recommended operational practices:
 
 - Keep `caller_fingerprint` and `facility_id` indexed, especially if historical lookup grows.
 - Monitor `exclusion_violation` occurrence counts as an indicator of real-time booking pressure.
 - Avoid high-frequency retry loops without backoff, since duplicate and probe-limit responses are instantaneous.
 - Cache facility listings aggressively when clients tolerate short staleness, but keep negotiation calls live to preserve inventory consistency.
+- Use `GET /healthz` polling intervals tuned to the slowest acceptable recovery path; aggressive polling during an actual outage adds unnecessary load while producing predictable `503` responses.
 
 ## Troubleshooting Guide
 
 | Symptom | Likely cause | Resolution approach |
 |---|---|---|
+| `GET /healthz` returns `503` | Repository down, unreachable network, or injected unhealthy function | Inspect infrastructure logs separately; the response deliberately omits the failure reason |
+| `GET /healthz` exceeds 2000 ms | Underlying Postgres round trip blocked | Increase timeout only after diagnosing database load; shorter waits better detect partitions |
+| `GET /healthz` unexpectedly redirects to HTTPS in production | Custom proxy or non-loopback SSL termination | Confirm whether the deployment uses the default `exclude` for `/healthz` only on `localhost` and `127.0.0.1` |
 | `GET /api/facilities` returns `404` | Router prefix mismatch or deployed path differs | Verify `/api/facilities` and confirm the application is serving under the expected base path |
 | Response lacks `listed_hourly_rate` | Unknown field filtering or serializer override | Confirm the public field list and that the response is `application/vnd.api+json` |
 | Hidden pricing appears in output | Custom action selecting private fields | Ensure anonymous reads use `actor: nil` and do not add `min_acceptable_rate` to selects |
@@ -811,6 +1000,7 @@ Recommended operational practices:
 | POST negotiation reports `offer_limit_reached` | Three probe-consuming outcomes in the last 24 hours | Wait for the rolling window to expire or use a distinct facility/caller identity |
 | Repeated requests behave differently for `true` versus `false` include-flexible | Intent is deliberate; duplicate checking excludes flexible cancellation | Treat the toggle as an outcome modifier, not a separate idempotency key |
 | Conflict message exposes constraint details | Raw database error escaping normal handling | Report the generic conflict message to callers and log internals server-side only |
+| Test replacement does not affect probe behavior | Config key or function arity mismatch | Ensure the injected value is a zero-arity function returning `:ok`, `true`, an error, an exception, or an exit |
 
 Diagnostics checklist:
 
@@ -821,8 +1011,10 @@ Diagnostics checklist:
 5. Confirm whether the call consumed one of the three probe slots.
 6. Review server-side logs for Postgres violations before inspecting client-visible errors.
 7. Never log `min_acceptable_rate`, caller fingerprints, or budget values unless strictly necessary and authorized.
+8. When diagnosing `/healthz`, capture the timing and status first, then examine the underlying database connection pool separately, because the endpoint swallows detailed failure reasons.
 
 **Section sources**
+- [health_controller.ex:20-52](file://lib/ash_desk_web/controllers/health_controller.ex#L20-L52)
 - [negotiation_offer.ex:297-352](file://lib/ash_desk/booking_domain/negotiation_offer.ex#L297-L352)
 - [negotiation_offer.ex:354-391](file://lib/ash_desk/booking_domain/negotiation_offer.ex#L354-L391)
 
@@ -830,8 +1022,9 @@ Diagnostics checklist:
 
 These hand-written endpoints provide a controlled extension surface above the generated JSON:API layer:
 
+- `GET /healthz` is a lightweight, unauthenticated readiness probe returning `{"status":"ok"}` or `{"status":"unavailable"}` with a bounded 2-second database check, a stable `application/json` contract, and immunity to API-wide rate limiting.
 - `GET /api/facilities` publishes public facility data deterministically without granting `Facility` a JSON:API route.
 - `POST /api/negotiations` provides a deterministic, policy-aware negotiation arbiter with strict input validation, anti-probing budget limits, and sanitized error surfaces.
 - `GET /.well-known/search` and `GET /llms.txt` expose readable discovery metadata without embedding sensitive internal state.
 
-Together they satisfy public visibility, deterministic pricing, budget fairness, and privacy while keeping authorization and field protection at the Ash resource boundary. Clients should treat all monetary values as exact strings, normalize caller fingerprints once per identity, respect retries and expiration values, and avoid probing behavior after receiving `budget_not_accepted` or `offer_limit_reached`.
+Together they satisfy public visibility, deterministic pricing, budget fairness, infrastructure observability, and privacy while keeping authorization, field protection, and readiness evaluation at clearly bounded components. Clients should treat all monetary values as exact strings, normalize caller fingerprints once per identity, respect retries and expiration values, avoid probing behavior after receiving `budget_not_accepted` or `offer_limit_reached`, and rely on `/healthz` as a coarse pass-or-fail readiness signal rather than a diagnostic channel.

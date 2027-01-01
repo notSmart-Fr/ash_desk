@@ -4,10 +4,10 @@
 **Referenced Files in This Document**
 - [discovery_controller.ex](file://lib/ash_desk_web/controllers/discovery_controller.ex)
 - [router.ex](file://lib/ash_desk_web/router.ex)
+- [negotiation_rate_limit.ex](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex)
 - [agentic_cors.ex](file://lib/ash_desk_web/plugs/agentic_cors.ex)
-- [discovery_controller_test.exs](file://test/ash_desk_web/discovery_controller_test.exs)
-- [fixtures.ex](file://test/support/fixtures.ex)
 - [facility.ex](file://lib/ash_desk/booking_domain/facility.ex)
+- [discovery_controller_test.exs](file://test/ash_desk_web/discovery_controller_test.exs)
 </cite>
 
 ## Table of Contents
@@ -28,7 +28,7 @@ This document describes two Markdown-based discovery endpoints that expose publi
 - `GET /.well-known/search` — returns a Markdown list of facilities with their public pricing, capacity, tier requirement, cancellation policy, and cancellation trade-off details. It supports an optional `q` query parameter for text-based filtering.
 - `GET /llms.txt` — returns a plain-text Markdown index covering AshDesk's capabilities, assets, API surface, negotiation flow, and privacy statement.
 
-Both routes live under the root `"/"` scope of `AshDeskWeb.Router`, distinct from the JSON:API routes which are mounted under `"/api/json"` and `"/api"`. Only public listing attributes are ever selected or rendered; internal thresholds such as `min_acceptable_rate` and caller identifiers such as `caller_fingerprint` are never surfaced.
+Both routes are registered under the unscoped root `"/"` block of `AshDeskWeb.Router`, which does **not** pipe the `:api` pipeline. Consequently they bypass `AshDeskWeb.Plugs.NegotiationRateLimit` entirely and never consume per-IP budget against `POST /api/negotiations`. The JSON:API surface is mounted separately under `"/api/json"` and `"/api"`, where rate limiting applies. Only public listing attributes are ever selected or rendered; internal thresholds such as `min_acceptable_rate` and caller identifiers such as `caller_fingerprint` are never surfaced.
 
 ## Project Structure
 
@@ -59,6 +59,7 @@ graph TB
 
     subgraph "Plugs"
         CORS["AgenticCors plug"]
+        NRL["NegotiationRateLimit - NOT piped here"]
     end
 
     R1 --> S
@@ -73,31 +74,34 @@ graph TB
     RF --> FA
     RF --> FR
     CORS -. "covers /.well-known/" .-> R1
+    NRL -. "only under :api" .-> R1
 ```
 
 **Diagram sources**
-- [router.ex:43-50](file://lib/ash_desk_web/router.ex#L43-L50)
-- [discovery_controller.ex:1-200](file://lib/ash_desk_web/controllers/discovery_controller.ex#L1-L200)
+- [router.ex:13-50](file://lib/ash_desk_web/router.ex#L13-L50)
+- [negotiation_rate_limit.ex:1-22](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex#L1-L22)
 - [agentic_cors.ex:1-61](file://lib/ash_desk_web/plugs/agentic_cors.ex#L1-L61)
+- [discovery_controller.ex:1-200](file://lib/ash_desk_web/controllers/discovery_controller.ex#L1-L200)
 
 **Section sources**
-- [router.ex:1-67](file://lib/ash_desk_web/router.ex#L1-L67)
+- [router.ex:1-69](file://lib/ash_desk_web/router.ex#L1-L69)
 - [discovery_controller.ex:1-200](file://lib/ash_desk_web/controllers/discovery_controller.ex#L1-L200)
 
 ## Core Components
 
 ### Routes Registered Under "/"
 
-`AshDeskWeb.Router` declares two `get` handlers inside a top-level `scope "/", AshDeskWeb do` block:
+`AshDeskWeb.Router` declares two `get` handlers inside a top-level `scope "/", AshDeskWeb do` block that has no `pipe_through`:
 
 | Route | Handler | Purpose |
 | --- | --- | --- |
 | `GET /.well-known/search` | `DiscoveryController.search/2` | Facility search returning Markdown bodies |
 | `GET /llms.txt` | `DiscoveryController.llms/2` | Capability and endpoint index |
 
-A second `scope "/", AshDeskWeb do` block registers the live dashboard page (`ScheduleBoardLive`) under the same root, confirming both discovery endpoints and the UI live view share the unauthenticated root namespace. The JSON:API surface is isolated in its own scopes (`"/api/json"` and `"/api"`), keeping public Markdown discovery completely separate from signed-in API behavior.
+A second `scope "/", AshDeskWeb do` block registers the live dashboard page (`ScheduleBoardLive`) under the same root, confirming both discovery endpoints and the UI live view share the unauthenticated root namespace. The JSON:API surface is isolated in its own scopes (`"/api/json"` and `"/api"`), each piping through `:api` — whose pipeline starts with `plug AshDeskWeb.Plugs.NegotiationRateLimit` before accepting JSON. Because the discovery routes live outside those scopes, they cannot be matched by the limiter's path comparison at all.
 
 **Section sources**
+- [router.ex:13-15](file://lib/ash_desk_web/router.ex#L13-L15)
 - [router.ex:43-50](file://lib/ash_desk_web/router.ex#L43-L50)
 - [router.ex:22-39](file://lib/ash_desk_web/router.ex#L22-L39)
 
@@ -116,18 +120,19 @@ The module defines a whitelist `@public_fields` that pins exactly the columns fe
 
 ## Architecture Overview
 
-The request flow for the search endpoint proceeds through normalization, selection, querying, filtering, deterministic sorting, and rendering. The CORS plug injects an `Access-Control-Allow-Origin: *` header for every response on covered paths, and returns `204` for `OPTIONS` preflights.
+The request flow for the search endpoint proceeds through normalization, selection, querying, filtering, deterministic sorting, and rendering. The CORS plug injects an `Access-Control-Allow-Origin: *` header for every response on covered paths, and returns `204` for `OPTIONS` preflights. Crucially, neither route is subject to `NegotiationRateLimit` because it only matches the exact methods and decoded segments of `POST /api/negotiations` (or `/api/json/negotiations`), and the discovery paths live in separate, unscoped router blocks.
 
 ```mermaid
 sequenceDiagram
     participant Client as "Agent / Browser"
-    participant Router as "AshDeskWeb.Router"
+    participant Router as "AshDeskWeb.Router (root scope)"
     participant Ctrl as "DiscoveryController.search"
     participant Qry as "Ash.Query.select + read"
     participant Filter as "filter_by_query"
     participant Sort as "sort_facilities"
     participant Rend as "render_search + render_facility"
     participant CORS as "AgenticCors plug"
+    participant NRL as "NegotiationRateLimit - skipped"
 
     Client->>Router: GET /.well-known/search?q=...
     Router-->>Ctrl: dispatch :search
@@ -142,17 +147,30 @@ sequenceDiagram
     Rend-->>Ctrl: iodata body
     Ctrl->>CORS: put_resp_content_type("text/markdown")
     Ctrl->>Client: 200 + markdown body (+ access-control-allow-origin)
+    Note over NRL,Router: NegotiationRateLimit not piped for this scope
 
     Note over CORS,Client: OPTIONS preflight -> 204 + Allow-Methods, Allow-Headers, Max-Age
 ```
 
 **Diagram sources**
+- [router.ex:13-50](file://lib/ash_desk_web/router.ex#L13-L50)
 - [discovery_controller.ex:32-62](file://lib/ash_desk_web/controllers/discovery_controller.ex#L32-L62)
 - [discovery_controller.ex:64-88](file://lib/ash_desk_web/controllers/discovery_controller.ex#L64-L88)
 - [discovery_controller.ex:90-108](file://lib/ash_desk_web/controllers/discovery_controller.ex#L90-L108)
 - [agentic_cors.ex:22-52](file://lib/ash_desk_web/plugs/agentic_cors.ex#L22-L52)
+- [negotiation_rate_limit.ex:19-62](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex#L19-L62)
 
 ## Detailed Component Analysis
+
+### Rate-Limit Scope Boundary
+
+`NegotiationRateLimit` only acts when both conditions hold: the HTTP method equals `POST` and the decoded path segments equal `[["api", "negotiations"], ["api", "json", "negotiations"]]`. The discovery routes are `GET` requests hitting `/`.well-known/search` and `/llms.txt`, so even if they were accidentally placed under the `:api` pipeline they would still pass through untouched. Placing them under the bare root scope additionally ensures no future addition to that pipeline can affect them without an explicit opt-in.
+
+Because these endpoints do not participate in the bucket keyed by client IP, calls to them do not increase the request count observed by `NegotiationRateLimit.hit/4` and therefore never risk causing a `429 Too many requests` on `POST /api/negotiations`.
+
+**Section sources**
+- [router.ex:13-50](file://lib/ash_desk_web/router.ex#L13-L50)
+- [negotiation_rate_limit.ex:19-62](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex#L19-L62)
 
 ### GET /.well-known/search
 
@@ -264,7 +282,7 @@ For those paths:
 
 ```mermaid
 flowchart TD
-    A["DiscoController.search"] --> B["normalize_query/1"]
+    A["DiscoveryController.search"] --> B["normalize_query/1"]
     A --> C["Ash.Query.select(@public_fields)"]
     C --> D["Ash.read!(actor: nil)"]
     D --> E["filter_by_query/2"]
@@ -280,15 +298,18 @@ flowchart TD
     K --> O["format_amount/1 + format_ratio/1"]
     A --> P["put_resp_content_type('text/markdown') + send_resp(200)"]
     P --> Q["AgenticCors sets Access-Control-Allow-Origin: *"]
+    P --> R["NegotiationRateLimit not piped - no per-IP bucket consumed"]
 ```
 
 **Diagram sources**
 - [discovery_controller.ex:32-200](file://lib/ash_desk_web/controllers/discovery_controller.ex#L32-L200)
 - [agentic_cors.ex:22-52](file://lib/ash_desk_web/plugs/agentic_cors.ex#L22-L52)
+- [negotiation_rate_limit.ex:19-62](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex#L19-L62)
 
 **Section sources**
 - [discovery_controller.ex:32-200](file://lib/ash_desk_web/controllers/discovery_controller.ex#L32-L200)
 - [agentic_cors.ex:1-61](file://lib/ash_desk_web/plugs/agentic_cors.ex#L1-L61)
+- [negotiation_rate_limit.ex:1-148](file://lib/ash_desk_web/plugs/negotiation_rate_limit.ex#L1-L148)
 
 ## Performance Considerations
 
@@ -298,6 +319,7 @@ flowchart TD
 - **Single needle lowercase**: The query needle is lowercased once per call and reused across all facilities, minimizing repeated conversions.
 - **Deterministic sort uses tuples**: Sorting by a compound tuple avoids secondary comparison overhead within the underlying sorter.
 - **iodata rendering**: `render_search/2` accumulates fragments as iodata and converts once, avoiding intermediate binary copies.
+- **No rate-limit contention**: Because the routes live outside the `:api` scope, discovery traffic never touches the fixed-window bucket used by `POST /api/negotiations`, preserving negotiation throughput under load.
 
 [No sources needed since this section provides general guidance]
 
@@ -335,6 +357,6 @@ The test suite confirms all of the above behaviors: filtering across four public
 
 ## Conclusion
 
-The two discovery endpoints provide a small, deterministic, Markdown-oriented public interface for agents to enumerate facilities and locate AshDesk resources without touching authentication or private pricing data. `GET /.well-known/search` offers precise, case-insensitive text filtering over four public fields, deterministic alphabetical-plus-ID ordering, well-formed monetary formatting, and accurate cancellation trade-off blocks. `GET /llms.txt` acts as a complete, assertion-backed inventory of capabilities, assets, API surface, negotiation flow steps, and privacy statements. Both live under the root scope while the JSON:API remains safely isolated under `/api/json` and `/api`, and the agentic CORS plug ensures cross-origin agent usage from browsers and MCP runtimes.
+The two discovery endpoints provide a small, deterministic, Markdown-oriented public interface for agents to enumerate facilities and locate AshDesk resources without touching authentication or private pricing data. They are registered under the unscoped root `/` block of `AshDeskWeb.Router`, deliberately outside the `:api` scope that pipes through `NegotiationRateLimit`; as a result, every call to `GET /.well-known/search` and `GET /llms.txt` bypasses per-IP rate limiting and never consumes budget against `POST /api/negotiations`. `GET /.well-known/search` offers precise, case-insensitive text filtering over four public fields, deterministic alphabetical-plus-ID ordering, well-formed monetary formatting, and accurate cancellation trade-off blocks. `GET /llms.txt` acts as a complete, assertion-backed inventory of capabilities, assets, API surface, negotiation flow steps, and privacy statements. Both live alongside the unauthenticated Live Dashboard page under the same root scope while the JSON:API remains safely isolated under `/api/json` and `/api`, and the agentic CORS plug ensures cross-origin agent usage from browsers and MCP runtimes.
 
 [No sources needed since this section summarizes without analyzing specific files]

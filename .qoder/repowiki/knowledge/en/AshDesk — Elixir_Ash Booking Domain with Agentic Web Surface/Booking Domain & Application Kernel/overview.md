@@ -1,1 +1,1 @@
-Ash resources modeling the booking negotiation domain (facilities, bookings, offers, time windows) plus the OTP application kernel (Repo, Mailer, Oban, Supervisor).
+Ash domain resources for booking negotiation plus the OTP application kernel (Repo, Mailer, Oban, endpoint) and the ETS-backed negotiation rate limiter.

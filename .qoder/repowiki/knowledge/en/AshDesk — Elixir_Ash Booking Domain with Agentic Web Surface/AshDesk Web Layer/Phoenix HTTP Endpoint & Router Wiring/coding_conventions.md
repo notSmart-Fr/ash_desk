@@ -1,3 +1,3 @@
-- Conditional environment-scoped behaviour is expressed via `if Mix.env() == :dev do` / `Application.compile_env(:ash_desk, :dev_routes)` guards around endpoint pluggs and scope blocks rather than runtime flags.
-- CORS concerns are isolated in dedicated Plug modules that match on `request_path` against explicit lists or regexes, instead of using a global CORS plug for every route.
-- Request bodies are parsed by registering multiple parsers (`urlencoded`, `multipart`, `json`, `AshJsonApi.Plug.Parser`) with `pass: ["*/*"]` and delegating JSON decoding to `Phoenix.json_library()`.
+- Conditional environment-scoped behaviour is expressed via `if Mix.env() == :dev do` or `Application.compile_env(:ash_desk, :dev_routes)` guards rather than runtime flags.
+- Cross-cutting concerns (CORS, rate limiting) are isolated in dedicated Plug modules that match on `request_path`/method against explicit lists or segment comparisons, instead of global middleware affecting every route.
+- Request bodies are parsed by registering multiple parsers (`:urlencoded`, `:multipart`, `:json`, `AshJsonApi.Plug.Parser`) with `pass: ["*/*"]` and delegating JSON decoding to `Phoenix.json_library()`.

@@ -24,3 +24,6 @@ kk_cards:
     tech_stack:
         id: 6eda24f9-7951-4044-9b38-34a76ba282a7
         title: Phoenix HTTP Endpoint & Router Wiring
+    unique_setup_and_commands:
+        id: 547da1b4-6fe9-4d25-bd14-b4034fd8eb84
+        title: Phoenix HTTP Endpoint & Router Wiring

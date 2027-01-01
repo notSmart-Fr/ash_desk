@@ -1,1 +1,1 @@
-Phoenix.Endpoint/Plug pipeline, Phoenix.LiveView.Socketchannel, `OpenApiSpex.Plug.SwaggerUI` for generated docs, `Tidewave` MCP server and `AshAi.Mcp.Dev` dev tooling, `Plug.Swoosh.MailboxPreview` in dev.
+Phoenix.Endpoint with Plug pipeline, Phoenix.LiveView.Socket, `OpenApiSpex.Plug.SwaggerUI` for generated docs, `Tidewave` MCP server, `Plug.Swoosh.MailboxPreview` in dev, ETS-backed rate limiting via `:ets.update_counter/4`, and `Ecto.Migrator.with_repo` for release migration helpers.
